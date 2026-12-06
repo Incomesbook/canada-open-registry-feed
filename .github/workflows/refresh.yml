@@ -16,6 +16,16 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Download official FINTRAC open CSV
+        shell: pwsh
+        run: |
+          $p = Join-Path $env:RUNNER_TEMP 'fintrac.csv'
+          try {
+            $r = Invoke-WebRequest -Uri 'https://fintrac-canafe.canada.ca/msb-esm/reg-eng.csv' -MaximumRedirection 0 -TimeoutSec 35 -OutFile $p -PassThru
+            if ($r.StatusCode -ne 200 -or (Get-Item $p).Length -gt 8000000) { throw 'invalid response' }
+            "FINTRAC_CSV=$p" >> $env:GITHUB_ENV
+            "FINTRAC_MODIFIED=$($r.Headers['Last-Modified'])" >> $env:GITHUB_ENV
+          } catch { Write-Warning 'FINTRAC unavailable; keep last good snapshot' }
       - name: Fetch and publish validated public records
         shell: bash
         run: |

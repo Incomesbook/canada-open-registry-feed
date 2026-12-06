@@ -54,15 +54,48 @@ def fetch_vasp(previous):
     except Exception as e:
         return dict(previous,status='error',attempted=attempted,url=VASP,error=type(e).__name__)
 
+FINTRAC='https://fintrac-canafe.canada.ca/msb-esm/reg-eng.csv'
+def fetch_fintrac(previous):
+    import re, collections
+    attempted=now()
+    try:
+        path=os.environ.get('FINTRAC_CSV')
+        if not path: raise ValueError('download unavailable')
+        raw=pathlib.Path(path).read_bytes()
+        if not 100000<=len(raw)<=8000000: raise ValueError('size')
+        rd=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
+        fields=['Organization Names (Legal and Operating)','MSB Registration Number','MSB Registration Status','Services Offered','MSB Registration Expiry Date','Foreign MSB Indicator']
+        if not set(fields).issubset(rd.fieldnames or []): raise ValueError('schema')
+        rows=[]; counts=collections.Counter(); total=0
+        for r in rd:
+            if None in r or any(r.get(k) is None for k in fields): raise ValueError('malformed row')
+            total+=1
+            status=r[fields[2]].strip()
+            if status not in ('Registered','Expired','Ceased','Revoked'): raise ValueError('status')
+            counts[status]+=1
+            m=re.search(r'Legal Name:\s*(.*?)(?:,?\s*[\r\n]+\s*Operating Name:|$)',r[fields[0]],re.S|re.I)
+            name=m.group(1).strip(' ,\r\n') if m else ''
+            if '\n' in name or '\r' in name or not re.search(r'\b(?:incorporated|inc|corporation|corp|limited|ltd|llc|llp|plc|ulc|lt[ée]e|limit[ée]e|gmbh)\.?\Z',name,re.I): continue
+            row=dict(zip(['name','registration','status','services','expiry','foreign'],[name,r[fields[1]].strip(),status,r[fields[3]].strip(),r[fields[4]].strip(),r[fields[5]].strip()]))
+            if not row['registration'] or any(len(v)>16000 for v in row.values()): raise ValueError('row')
+            rows.append(row)
+        if total<1000 or len(rows)<1000 or total<previous.get('totalRows',0)*.8 or len(rows)<len(previous.get('rows',[]))*.8: raise ValueError('count')
+        return dict(status='ok',checked=attempted,attempted=attempted,url=FINTRAC,modified=os.environ.get('FINTRAC_MODIFIED'),sha256=hashlib.sha256(raw).hexdigest(),rows=rows,license='OGL-Canada',totalRows=total,excludedRows=total-len(rows),statusCounts=dict(counts),scope='Corporate legal names only; no address or contact fields; MSB registration not broker authorization')
+    except Exception as e:
+        return dict(previous,status='error',attempted=attempted,url=FINTRAC,error=type(e).__name__)
+
 def main():
     old=json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
     prior=old.get('sources',{})
     result={'schema':1,'sources':{k:fetch(url,fields,k,prior.get(k,{})) for k,url,fields in [('OSFI',OSFI,FIELDS),('AMF-QC',QC,QFIELDS)]}}
     result['sources']['VASP-ON']=fetch_vasp(prior.get('VASP-ON',{}))
+    ft=fetch_fintrac(prior.get('FINTRAC',{}))
+    if ft.get('rows'): result['sources']['FINTRAC']=ft
+    else: print('FINTRAC',ft['status'],ft.get('error'))
     fd,tmp=tempfile.mkstemp(dir=ROOT)
     with os.fdopen(fd,'w',encoding='utf-8') as f:
         json.dump(result,f,ensure_ascii=True,separators=(',',':'),allow_nan=False); f.write('\n'); f.flush(); os.fsync(f.fileno())
     os.replace(tmp,OUT)
     for k,s in result['sources'].items(): print(k,s['status'],len(s.get('rows',[])),s.get('referenceYears'))
-    return int(any(s['status']!='ok' for s in result['sources'].values()))
+    return int(ft['status']!='ok' or any(s['status']!='ok' for s in result['sources'].values()))
 if __name__=='__main__': raise SystemExit(main())
