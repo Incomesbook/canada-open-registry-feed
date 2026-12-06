@@ -34,10 +34,31 @@ def fetch(url, fields, source, previous):
         return state
     except Exception as e:
         return dict(previous,status='error',attempted=attempted,url=url,error=type(e).__name__)
+VASP='https://vasptracker.com/data/ca/entities.json'
+VFIELDS=['name','slug','status','type','legal_names','categories','page','ontario_case_date']
+def fetch_vasp(previous):
+    attempted=now()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(VASP,headers={'Accept':'application/json','User-Agent':'CanadaOpenRegistryFeed/1.0'}),timeout=30) as r:
+            if r.geturl()!=VASP: raise ValueError('redirect')
+            raw=r.read(1000001)
+        if len(raw)>1000000: raise ValueError('size')
+        j=json.loads(raw)
+        if j.get('license')!='CC BY 4.0' or j.get('attribution')!='VASP Tracker (vasptracker.com)' or not isinstance(j.get('generated_at'),str): raise ValueError('license/schema')
+        datetime.datetime.fromisoformat(j['generated_at'])
+        rows=j['data']
+        if not 10<=len(rows)<=1000 or len(rows)<len(previous.get('rows',[]))*.8: raise ValueError('count')
+        if any(not all(isinstance(x.get(k),str) and len(x[k])<=16000 for k in VFIELDS) or not x['name'].strip() or not x['slug'].strip() or not x['page'].startswith('https://vasptracker.com/') for x in rows): raise ValueError('row')
+        if len({x['slug'] for x in rows})!=len(rows): raise ValueError('duplicate slug')
+        return dict(status='ok',checked=attempted,attempted=attempted,url=VASP,sha256=hashlib.sha256(raw).hexdigest(),rows=[{k:x[k] for k in VFIELDS} for x in rows],license='CC-BY-4.0',attribution=j['attribution'],generatedAt=j['generated_at'],scope='Ontario OSC and related Canadian enforcement; supplementary, not national CSA')
+    except Exception as e:
+        return dict(previous,status='error',attempted=attempted,url=VASP,error=type(e).__name__)
+
 def main():
     old=json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
     prior=old.get('sources',{})
     result={'schema':1,'sources':{k:fetch(url,fields,k,prior.get(k,{})) for k,url,fields in [('OSFI',OSFI,FIELDS),('AMF-QC',QC,QFIELDS)]}}
+    result['sources']['VASP-ON']=fetch_vasp(prior.get('VASP-ON',{}))
     fd,tmp=tempfile.mkstemp(dir=ROOT)
     with os.fdopen(fd,'w',encoding='utf-8') as f:
         json.dump(result,f,ensure_ascii=True,separators=(',',':'),allow_nan=False); f.write('\n'); f.flush(); os.fsync(f.fileno())
