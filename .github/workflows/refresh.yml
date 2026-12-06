@@ -1,0 +1,32 @@
+name: Refresh open registries
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['refresh.py', '.github/workflows/refresh.yml']
+permissions:
+  contents: write
+concurrency:
+  group: open-registry-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch and publish validated public records
+        shell: bash
+        run: |
+          rc=0
+          python3 refresh.py || rc=$?
+          test -s registry.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add registry.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh official open registry snapshots'
+            git push
+          fi
+          exit "$rc"
