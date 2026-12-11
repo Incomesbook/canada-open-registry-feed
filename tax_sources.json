@@ -1844,6 +1844,34 @@
         "CRA-REGISTERED-LIMITS"
       ],
       "local_auto": true
+    },
+    {
+      "id": "local-cra-sales-rates",
+      "name": "CRA general sales-tax rates and history",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "free official HTML, validated local Account Cost API parser",
+      "redistribution": "no cloud redistribution enabled",
+      "local_adapter_keys": [
+        "CRA-SALES-RATES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-fhsa-parameters",
+      "name": "CRA FHSA definitions",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/definitions.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "free official HTML, validated local Account Cost API parser",
+      "redistribution": "no cloud redistribution enabled",
+      "local_adapter_keys": [
+        "CRA-FHSA-PARAMETERS"
+      ],
+      "local_auto": true
     }
   ],
   "coverage": {
@@ -1855,7 +1883,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 163,
+    "total_catalog_links": 165,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
