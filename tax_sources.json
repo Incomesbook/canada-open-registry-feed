@@ -1244,7 +1244,8 @@
       "api_status": "existing Account Cost API parser",
       "redistribution": "not authorized for cloud data by this manifest",
       "local_adapter_keys": [
-        "CRA-TAX-BRACKETS"
+        "CRA-TAX-BRACKETS",
+        "CRA-PAYROLL-CONTRIBUTIONS"
       ],
       "local_auto": true
     },
@@ -1829,6 +1830,20 @@
       "api_status": "free no-key source",
       "redistribution": "CC-BY-4.0",
       "note": "pinned JSON dataset, six files initially"
+    },
+    {
+      "id": "local-cra-registered-limits",
+      "name": "CRA registered-plan and pension limits",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "free official HTML, validated local Account Cost API parser",
+      "redistribution": "no cloud redistribution enabled",
+      "local_adapter_keys": [
+        "CRA-REGISTERED-LIMITS"
+      ],
+      "local_auto": true
     }
   ],
   "coverage": {
@@ -1840,7 +1855,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 162,
+    "total_catalog_links": 163,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
