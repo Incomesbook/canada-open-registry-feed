@@ -1,0 +1,1222 @@
+{
+  "schema": 1,
+  "scope": "Canada tax, legal forms, employment, credits, limits, conditions, dates and source discovery; sources from prior research, not proof of coverage",
+  "policy": {
+    "cost": "free only; no paid fallback or trials",
+    "activation": "Only reviewed open datasets may be downloaded and redistributed; candidate references require source-specific permission, schema and semantic validation. No automatic production rate substitution.",
+    "precedence": "official law and government publication > independently cross-checked supplementary sources",
+    "conflicts": "quarantine; keep last good snapshot",
+    "jurisdictions": [
+      "FED",
+      "AB",
+      "BC",
+      "MB",
+      "NB",
+      "NL",
+      "NS",
+      "ON",
+      "PE",
+      "QC",
+      "SK",
+      "NT",
+      "NU",
+      "YT"
+    ]
+  },
+  "sources": [
+    {
+      "id": "src-001",
+      "name": "TaxTips — налоговые ставки",
+      "url": "https://www.taxtips.ca/marginal-tax-rates-in-canada.htm",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-002",
+      "name": "TaxTips — корпоративные налоги",
+      "url": "https://www.taxtips.ca/smallbusiness/corporatetax/corporate-tax-rates-2026.htm",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-003",
+      "name": "TaxTips — Income Tax Calculator",
+      "url": "https://www.taxtips.ca/calculators/canadian-tax/canadian-tax-calculator.htm",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-004",
+      "name": "TaxTips — Investment Income Tax",
+      "url": "https://www.taxtips.ca/calculators/invest/investment-income-tax-calculator.htm",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-005",
+      "name": "TaxTips — сравнение налогов",
+      "url": "https://www.taxtips.ca/taxrates/tax-comparisons.htm",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-006",
+      "name": "EY — налоговые таблицы и калькуляторы",
+      "url": "https://www.ey.com/en_ca/services/tax/tax-calculators",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-007",
+      "name": "Fidelity — налоговые ставки",
+      "url": "https://www.fidelity.ca/en/insights/articles/canadian-income-tax-brackets/",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-008",
+      "name": "Fidelity — Tax Calculator",
+      "url": "https://www.fidelity.ca/en/taxcalculator/",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-009",
+      "name": "CRA — Non-resident Tax Calculator",
+      "url": "https://apps.cra-arc.gc.ca/ebci/nrtc/beta/ng/entry",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-010",
+      "name": "CRA — Payroll Calculator",
+      "url": "https://apps.cra-arc.gc.ca/ebci/rhpd/prot/welcome.action?request_locale=en_CA",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-011",
+      "name": "Credit Finance Plus",
+      "url": "https://www.creditfinanceplus.com/calculators/",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-012",
+      "name": "Dividend Earner",
+      "url": "https://dividendearner.com/dividend-income-tax/",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-013",
+      "name": "GenYMoney",
+      "url": "https://www.genymoney.ca/the-guide-on-tax-efficient-investing-in-canada/",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-014",
+      "name": "Legal Line",
+      "url": "https://www.legalline.ca/legal-answers/capital-gains-and-losses-and-capital-gains-exemptions/",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-015",
+      "name": "Personal Tax Advisors",
+      "url": "https://www.personaltaxadvisors.ca/self-employed-people-can-benefit-from-special-tax-deductions/",
+      "role": "reference_or_calculator",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-016",
+      "name": "Canada",
+      "url": "https://www.taxtips.ca/taxrates/canada.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-017",
+      "name": "Alberta",
+      "url": "https://www.taxtips.ca/taxrates/ab.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-018",
+      "name": "British Columbia",
+      "url": "https://www.taxtips.ca/taxrates/bc.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-019",
+      "name": "Manitoba",
+      "url": "https://www.taxtips.ca/taxrates/mb.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-020",
+      "name": "New Brunswick",
+      "url": "https://www.taxtips.ca/taxrates/nb.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-021",
+      "name": "Newfoundland and Labrador",
+      "url": "https://www.taxtips.ca/taxrates/nl.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-022",
+      "name": "Nova Scotia",
+      "url": "https://www.taxtips.ca/taxrates/ns.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-023",
+      "name": "Ontario",
+      "url": "https://www.taxtips.ca/taxrates/on.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-024",
+      "name": "Prince Edward Island",
+      "url": "https://www.taxtips.ca/taxrates/pe.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-025",
+      "name": "Québec",
+      "url": "https://www.taxtips.ca/taxrates/qc.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-026",
+      "name": "Saskatchewan",
+      "url": "https://www.taxtips.ca/taxrates/sk.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-027",
+      "name": "Northwest Territories",
+      "url": "https://www.taxtips.ca/taxrates/nt.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-028",
+      "name": "Nunavut",
+      "url": "https://www.taxtips.ca/taxrates/nu.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-029",
+      "name": "Yukon",
+      "url": "https://www.taxtips.ca/taxrates/yt.htm",
+      "role": "regional_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-030",
+      "name": "KPMG — Tax Facts",
+      "url": "https://kpmg.com/ca/en/services/tax/tax-facts.html",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-031",
+      "name": "KPMG — Personal Tax",
+      "url": "https://kpmg.com/ca/en/services/tax/tax-facts/canadian-personal-tax-tables.html",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-032",
+      "name": "KPMG — Corporate Tax",
+      "url": "https://kpmg.com/ca/en/services/tax/tax-facts/canadian-corporate-tax-tables.html",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-034",
+      "name": "PwC — Tax Facts and Figures",
+      "url": "https://www.pwc.com/ca/en/services/tax/publications/guides-and-books/facts-figures.html",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-035",
+      "name": "PwC — Personal Income",
+      "url": "https://taxsummaries.pwc.com/canada/individual/taxes-on-personal-income",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-036",
+      "name": "PwC — Corporate Income",
+      "url": "https://taxsummaries.pwc.com/canada/corporate/taxes-on-corporate-income",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-037",
+      "name": "PwC — Other Taxes",
+      "url": "https://taxsummaries.pwc.com/canada/corporate/other-taxes",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-038",
+      "name": "BDO Tax Facts",
+      "url": "https://www.bdo.ca/insights/tax-facts",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-039",
+      "name": "BDO Marginal Tax Rates",
+      "url": "https://www.bdo.ca/insights/top-marginal-tax-rates",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-040",
+      "name": "Finances of the Nation",
+      "url": "https://financesofthenation.ca/statutory-tax-rates/",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-041",
+      "name": "Finances of the Nation — Data",
+      "url": "https://financesofthenation.ca/pages/fon-data.html",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-042",
+      "name": "Finances of the Nation — Explorer",
+      "url": "https://financesofthenation.ca/tools/fon-tax-rates-explorer.html",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-043",
+      "name": "Raymond Chabot Grant Thornton",
+      "url": "https://www.rcgt.com/en/tax-planning-guide/tables/4-corporate-taxation-and-u-s-federal-tax-rates/investment-income/",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-044",
+      "name": "TaxWorkbooks",
+      "url": "https://taxworkbooks.ca/resources/corporate-tax-rates",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-045",
+      "name": "TaxOptima",
+      "url": "https://taxoptima.ca/tax-rates",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-046",
+      "name": "Richter — Ontario",
+      "url": "https://www.richter.ca/our-insights/2026-ontario-income-tax-tables/",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-047",
+      "name": "Richter — Québec",
+      "url": "https://www.richter.ca/our-insights/2026-quebec-income-tax-table/",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-048",
+      "name": "Canadian Optimizer",
+      "url": "https://canadianoptimizer.com/2027-combined-marginal-tax-rates/",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-049",
+      "name": "Canada Tax Planner",
+      "url": "https://canadataxplanner.com/tax-brackets-2027",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-050",
+      "name": "Canada Payroll",
+      "url": "https://canada-payroll.ca/payroll-rates-2027/",
+      "role": "secondary_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-051",
+      "name": "Wealthsimple",
+      "url": "https://www.wealthsimple.com/en-ca/tool/tax-calculator",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-052",
+      "name": "TurboTax Canada",
+      "url": "https://turbotax.intuit.ca/tax-resources/canada-income-tax-calculator",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-053",
+      "name": "TaxCalc Canada",
+      "url": "https://taxcalccanada.com/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-054",
+      "name": "CanadaTaxCalculator",
+      "url": "https://canadataxcalculator.ca/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-055",
+      "name": "CanadaTaxCalculator — Self-employed",
+      "url": "https://canadataxcalculator.ca/self-employed-tax-calculator/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-056",
+      "name": "TaxCalculatorCanada",
+      "url": "https://taxcalculatorcanada.ca/compare",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-057",
+      "name": "FreelancerTax",
+      "url": "https://freelancertax.ca/self-employed-tax-calculator/",
+      "role": "calculator_oracle",
+      "status": "open_dataset_and_mcp_documented",
+      "auto_data": false,
+      "api_status": "free dataset/MCP documented; metered REST excluded",
+      "redistribution": "CC-BY-4.0 dataset only; endpoint audit pending"
+    },
+    {
+      "id": "src-058",
+      "name": "SettleCanada",
+      "url": "https://www.settlecanada.ca/calculators/self-employed-tax/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-059",
+      "name": "MKTIQ — Self-employment",
+      "url": "https://mktiq.ca/calculators/self-employment-tax/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-060",
+      "name": "MKTIQ — Corporate",
+      "url": "https://mktiq.ca/calculators/corporate-tax/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-061",
+      "name": "Biller",
+      "url": "https://biller.ca/tools/self-employed-tax-calculator-canada",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-062",
+      "name": "NetPayWise",
+      "url": "https://netpaywise.com/ca/self-employed-tax-calculator/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-063",
+      "name": "Your Tax Dollar",
+      "url": "https://www.yourtaxdollar.ca/self-employment-tax-calculator/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-064",
+      "name": "Finvo",
+      "url": "https://finvo.ca/tools/self-employed-tax-calculator",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-065",
+      "name": "T-Ledgers",
+      "url": "https://tledgers.ca/payroll-tax-calculator-canada/",
+      "role": "calculator_oracle",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-066",
+      "name": "CalcBloc Data",
+      "url": "https://calcbloc.com/data",
+      "role": "machine_readable_candidate",
+      "status": "open_dataset_documented",
+      "auto_data": false,
+      "api_status": "no_key_csv_available_via_github",
+      "redistribution": "CC-BY-4.0",
+      "note": "Publisher data page; automated route is the separately enabled GitHub CSV adapter."
+    },
+    {
+      "id": "src-067",
+      "name": "CalcBloc API",
+      "url": "https://calcbloc.com/developers",
+      "role": "machine_readable_candidate",
+      "status": "api_documented_but_direct_probe_blocked",
+      "auto_data": false,
+      "api_status": "documented_free_quota; robots denied in local probe",
+      "redistribution": "CC-BY-4.0 tax tables only"
+    },
+    {
+      "id": "src-068",
+      "name": "CalcBloc GitHub",
+      "url": "https://github.com/itmarkerz/calcbloc-data",
+      "role": "machine_readable_candidate",
+      "status": "verified_open_dataset_repository",
+      "auto_data": false,
+      "api_status": "no_key_github_raw",
+      "redistribution": "CC-BY-4.0",
+      "note": "Adapter validated 14 tables and 579 rows at one upstream commit; independent legal validation pending."
+    },
+    {
+      "id": "src-069",
+      "name": "CalcBloc MCP",
+      "url": "https://github.com/itmarkerz/calcbloc-mcp",
+      "role": "machine_readable_candidate",
+      "status": "documented_mcp_candidate",
+      "auto_data": false,
+      "api_status": "free key documented; no installation or key required for CSV",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-070",
+      "name": "PolicyEngine Canada",
+      "url": "https://github.com/PolicyEngine/policyengine-canada",
+      "role": "machine_readable_candidate",
+      "status": "repo_metadata_verified",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "AGPL-3.0 code; verify parameters separately",
+      "note": "Research engine candidate, not a direct live rate feed."
+    },
+    {
+      "id": "src-071",
+      "name": "T4127-Engine",
+      "url": "https://github.com/asterling/T4127-Engine",
+      "role": "machine_readable_candidate",
+      "status": "repo_metadata_verified",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "NOASSERTION; inspect licence before use"
+    },
+    {
+      "id": "src-072",
+      "name": "CanPay Insights",
+      "url": "https://canpayinsights.ca/data",
+      "role": "machine_readable_candidate",
+      "status": "dataset_documented_but_direct_probe_blocked",
+      "auto_data": false,
+      "api_status": "free CSV documented; robots denied direct local request",
+      "redistribution": "CC-BY-4.0 take-home dataset only; usage data excluded; paid extracts excluded"
+    },
+    {
+      "id": "src-073",
+      "name": "CanPay GitHub",
+      "url": "https://github.com/Hellotravisss/CanPay-Insights",
+      "role": "machine_readable_candidate",
+      "status": "repo_metadata_verified",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "no repository licence detected; separate CC-BY dataset"
+    },
+    {
+      "id": "src-074",
+      "name": "Canada Sales Tax API",
+      "url": "https://salestaxapi.ca/",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-075",
+      "name": "Canada Sales Tax API GitHub",
+      "url": "https://github.com/jpmurray/canada-sale-tax-api",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-076",
+      "name": "Canatax",
+      "url": "https://github.com/FirstFlush/canatax",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-077",
+      "name": "Canadian Paycheck Tax Engine",
+      "url": "https://github.com/rivlosys/canadian-paycheck-tax-engine",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-078",
+      "name": "Tax Rules Compiler",
+      "url": "https://github.com/compiled-ai-labs/tax-rules-compiler",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-079",
+      "name": "Takehome",
+      "url": "https://takehome.gautamkhosla.com/",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-080",
+      "name": "Justice Canada XML",
+      "url": "https://github.com/justicecanada/laws-lois-xml",
+      "role": "machine_readable_candidate",
+      "status": "repo_metadata_verified",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "NOASSERTION in GitHub metadata; verify official reproduction terms"
+    },
+    {
+      "id": "src-081",
+      "name": "CanLII API",
+      "url": "https://github.com/canlii/API_documentation",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-082",
+      "name": "TaxAtlas",
+      "url": "https://taxatlas.io/data",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-083",
+      "name": "Statistics Canada — SPSD/M",
+      "url": "https://www.statcan.gc.ca/en/microsimulation/spsdm/overview",
+      "role": "machine_readable_candidate",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-084",
+      "name": "CRA — Income Tax Rates",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/all-years.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-085",
+      "name": "Personal Tax",
+      "url": "https://www.alberta.ca/personal-income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-086",
+      "name": "Corporate Tax",
+      "url": "https://www.alberta.ca/corporate-income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-087",
+      "name": "BC Budget",
+      "url": "https://www.bcbudget.gov.bc.ca/2026/highlights/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-088",
+      "name": "BC Laws",
+      "url": "https://www.bclaws.gov.bc.ca/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-089",
+      "name": "Personal Tax",
+      "url": "https://www.gov.mb.ca/finance/personal/ptaxes.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-090",
+      "name": "Corporate Tax",
+      "url": "https://www.gov.mb.ca/finance/business/print%2Cctaxes.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-091",
+      "name": "Personal Tax",
+      "url": "https://www2.gnb.ca/content/gnb/en/departments/finance/taxes/personal.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-092",
+      "name": "Corporate Tax",
+      "url": "https://www2.gnb.ca/content/gnb/en/departments/finance/taxes/corporate.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-093",
+      "name": "Personal Tax",
+      "url": "https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-094",
+      "name": "Corporate Tax",
+      "url": "https://www.gov.nl.ca/fin/tax-programs-incentives/business/corporateincometax/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-095",
+      "name": "Personal Tax",
+      "url": "https://www.novascotia.ca/personal-income-tax-rates-and-indexation",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-096",
+      "name": "Corporate Tax",
+      "url": "https://www.novascotia.ca/corporate-income-tax-rates",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-097",
+      "name": "Open Tax Data",
+      "url": "https://data.ontario.ca/dataset/personal-income-tax-rates-and-credits",
+      "role": "official_reference",
+      "status": "open_dataset_documented_but_api_probe_blocked",
+      "auto_data": false,
+      "api_status": "CKAN endpoint robots denied local probe",
+      "redistribution": "Open Government Licence – Ontario"
+    },
+    {
+      "id": "src-098",
+      "name": "Corporate Tax",
+      "url": "https://www.ontario.ca/document/corporations-tax/corporate-income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-099",
+      "name": "Personal Tax",
+      "url": "https://www.princeedwardisland.ca/en/information/finance-and-affordability/provincial-personal-income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-100",
+      "name": "Corporate Tax",
+      "url": "https://www.princeedwardisland.ca/en/information/finance/provincial-corporate-income-taxes",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-101",
+      "name": "Personal Tax",
+      "url": "https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-102",
+      "name": "Corporate Tax",
+      "url": "https://www.revenuquebec.ca/fr/entreprises/impots/impot-des-societes/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-103",
+      "name": "Personal Tax",
+      "url": "https://www.saskatchewan.ca/residents/taxes-and-investments/personal-income-tax/personal-income-tax-structure",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-104",
+      "name": "Corporate Tax",
+      "url": "https://www.saskatchewan.ca/Business/Taxes-Licensing-and-Reporting/Provincial-Taxes-Policies-and-Bulletins/Corporation-Income-Tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-105",
+      "name": "Personal Tax",
+      "url": "https://www.fin.gov.nt.ca/en/services/licences-taxes-and-fees/personal-income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-106",
+      "name": "Corporate Tax",
+      "url": "https://www.fin.gov.nt.ca/en/services/licences-taxes-et-droits/corporate-income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-107",
+      "name": "Income Tax",
+      "url": "https://www.gov.nu.ca/en/taxation-and-insurance/income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-108",
+      "name": "Tax Rate Sheet",
+      "url": "https://www.gov.nu.ca/en/september-2026-nunavut-tax-rate-sheet-en",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-109",
+      "name": "Income Tax",
+      "url": "https://yukon.ca/yukon-income-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-110",
+      "name": "CRA T4127 — 2027",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-111",
+      "name": "CRA T4127 — архив",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-112",
+      "name": "CRA Corporate Tax Rates",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-113",
+      "name": "Open Government Canada",
+      "url": "https://open.canada.ca/data/en/dataset/5584a2cf-12af-4b2d-aff5-418410cf5375",
+      "role": "official_reference",
+      "status": "historical_csv_download_verified",
+      "auto_data": false,
+      "api_status": "no-key CSV, source period 2013–2025; not current universal rates",
+      "redistribution": "licence check pending"
+    },
+    {
+      "id": "src-114",
+      "name": "Federal Laws XML",
+      "url": "https://open.canada.ca/data/dataset/ff56de85-f8b9-4719-8dff-ecf362adf0af",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-115",
+      "name": "Tax Interpretations",
+      "url": "https://taxinterpretations.com/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-116",
+      "name": "DT Max Knowledge Base",
+      "url": "https://support.drtax.ca/dtmax/",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-117",
+      "name": "CRA Trust Types",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/types-trusts.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "id": "src-118",
+      "name": "CRA T3 Trust Guide",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "unverified",
+      "redistribution": "unverified"
+    },
+    {
+      "name": "CalcBloc Canadian CSV 2026",
+      "url": "https://raw.githubusercontent.com/itmarkerz/calcbloc-data/main/dist/csv/canada/2026.csv",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "no_key_csv",
+      "redistribution": "CC-BY-4.0",
+      "id": "calcbloc-ca-2026",
+      "license_url": "https://github.com/itmarkerz/calcbloc-data",
+      "attribution": "Data by CalcBloc (https://calcbloc.com), CC BY 4.0",
+      "note": "Automatic adapter discovers all upstream tax years and regional CSVs at a single immutable commit; source snapshot only, not production tax approval."
+    }
+  ],
+  "coverage": {
+    "previous_chat_links": 118,
+    "unique_previous_links": 117,
+    "enabled_adapters": 1,
+    "verified_initial_tables": 14,
+    "verified_initial_rows": 579,
+    "limitations": "Source coverage and access/licence checks are not legal or production tax completeness."
+  }
+}
