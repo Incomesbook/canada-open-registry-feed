@@ -368,7 +368,8 @@ def sk_checked(url,limit):
     exe=shutil.which('curl.exe') or shutil.which('curl')
     if not exe:raise ValueError('native TLS client unavailable')
     def get(u,n):
-        p=subprocess.run([exe,'--silent','--show-error','--max-time','20','--max-filesize',str(n),'--proto','=https','--user-agent','CanadaOpenRegistryFeed/1.0','--write-out','\n%{http_code}',u],capture_output=True,timeout=24,check=True)
+        p=subprocess.run([exe,'--silent','--show-error','--max-time','20','--max-filesize',str(n),'--proto','=https','--user-agent','CanadaOpenRegistryFeed/1.0','--write-out','\n%{http_code}',u],capture_output=True,timeout=24,check=False)
+        if p.returncode:raise ValueError('SK native curl exit '+str(p.returncode))
         b,code=p.stdout.rsplit(b'\n',1)
         if len(b)>n:raise ValueError('SK response size')
         return b,int(code)

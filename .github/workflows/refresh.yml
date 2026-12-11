@@ -26,6 +26,13 @@ jobs:
             "FINTRAC_CSV=$p" >> $env:GITHUB_ENV
             "FINTRAC_MODIFIED=$($r.Headers['Last-Modified'])" >> $env:GITHUB_ENV
           } catch { Write-Warning 'FINTRAC unavailable; keep last good snapshot' }
+      - name: Install pinned PDF parser in runner only
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tax-pdf-venv"
+          printf '%s\n' 'pypdf==7.2.0 --hash=sha256:5edb9b033dd55cecead9303370e6854c1a3b979669bde1c46024cde0228405b1' > "$RUNNER_TEMP/tax-pdf-requirements.txt"
+          "$RUNNER_TEMP/tax-pdf-venv/bin/python" -m pip install --require-hashes --no-deps --only-binary=:all: -r "$RUNNER_TEMP/tax-pdf-requirements.txt"
+          echo "$RUNNER_TEMP/tax-pdf-venv/bin" >> "$GITHUB_PATH"
       - name: Fetch and publish validated public records
         shell: bash
         run: |
