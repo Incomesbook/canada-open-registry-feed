@@ -1928,6 +1928,39 @@
       "api_status": "Free public CSV download; per-year/per-region numerical SHA256 and count only, no table or service republication",
       "redistribution": "Derived reference facts/fingerprints; no full document copied",
       "note": "Not a determination of tax liability or legal eligibility. Year/version and source status tracked."
+    },
+    {
+      "id": "gazette-part-one",
+      "name": "Canada Gazette Part I RSS",
+      "url": "https://gazette.gc.ca/rss/p1-eng.xml",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official RSS; link and publisher date only; strict HTTPS and robots checks",
+      "redistribution": "Link and date metadata only; no document reproduced",
+      "note": "Publisher date is not legal effective date. No automatic rate activation."
+    },
+    {
+      "id": "gazette-part-two",
+      "name": "Canada Gazette Part II RSS",
+      "url": "https://gazette.gc.ca/rss/p2-eng.xml",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official RSS; link and publisher date only; strict HTTPS and robots checks",
+      "redistribution": "Link and date metadata only; no document reproduced",
+      "note": "Publisher date is not legal effective date. No automatic rate activation."
+    },
+    {
+      "id": "gazette-part-three",
+      "name": "Canada Gazette Part III RSS",
+      "url": "https://gazette.gc.ca/rss/en-ls-eng.xml",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official RSS; link and publisher date only; strict HTTPS and robots checks",
+      "redistribution": "Link and date metadata only; no document reproduced",
+      "note": "Publisher date is not legal effective date. No automatic rate activation."
     }
   ],
   "coverage": {
@@ -1939,7 +1972,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 170,
+    "total_catalog_links": 173,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }

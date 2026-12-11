@@ -487,6 +487,50 @@ def qc_finance_thresholds(previous,checked,now):
         return dict(source=found[yr],sha256=digest(raw),rows=rows,latest_year=yr,scope='Official indexed thresholds and basic personal amount, no rates inferred',authority='Quebec Ministry of Finance',license='Derived numerical facts only; no publication reproduced')
     return state(previous,now,fetch)
 
+GAZETTE_FEEDS={'gazette_part_one':('p1-eng.xml','I'),'gazette_part_two':('p2-eng.xml','II'),'gazette_part_three':('en-ls-eng.xml','III')}
+def gazette_notices(previous,checked,now,key):
+    """Official publication notices, not proof of commencement or tax applicability."""
+    from email.utils import parsedate_to_datetime
+    suffix,part=GAZETTE_FEEDS[key]
+    url='https://gazette.gc.ca/rss/'+suffix
+    def fetch():
+        raw=checked(url,1000000)
+        if b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():raise ValueError('unsafe Gazette RSS')
+        root=ET.fromstring(raw)
+        channel=root.find('channel')
+        if root.tag!='rss' or channel is None:raise ValueError('Gazette RSS schema')
+        title=channel.findtext('title') or ''
+        if not re.fullmatch(r'Canada Gazette\s*[-–—]\s*Part '+part,title.strip()):raise ValueError('Gazette feed identity')
+        items=channel.findall('item')
+        if not 1<=len(items)<=1000:raise ValueError('Gazette RSS count')
+        records={}
+        clock=datetime.datetime.now(datetime.timezone.utc)
+        scheduled=0
+        invalid_dates=set()
+        for x in items:
+            link=x.findtext('link') or ''
+            u=urllib.parse.urlsplit(link)
+            if u.scheme!='https' or u.hostname!='gazette.gc.ca' or not u.path.startswith('/rp-pr/') or u.query or u.fragment or u.username or u.password or u.port not in (None,443) or len(link)>2000:raise ValueError('Gazette link identity')
+            pub=x.findtext('pubDate') or ''
+            if len(pub)>128:raise ValueError('Gazette date length')
+            try:
+                stamp=parsedate_to_datetime(pub)
+                if stamp.tzinfo is None or stamp>clock+datetime.timedelta(days=30):raise ValueError('Gazette timestamp')
+                stamp=stamp.astimezone(datetime.timezone.utc)
+            except (ValueError,TypeError,OverflowError):stamp=None
+            item={'link':link,'publisher_date':stamp.isoformat() if stamp else None,'gazette_part':part,'effective_date':None,'date_status':'valid' if stamp else 'unverified'}
+            ident=digest((link+'|'+(item['publisher_date'] or pub)).encode())
+            if stamp is None:
+                item['publisher_date_raw']=pub
+                invalid_dates.add(ident)
+            elif stamp>clock and ident not in records:scheduled+=1
+            records[ident]={'file':ident,'sha256':digest(json.dumps(item,sort_keys=True).encode()),'source':url,'data':item}
+        merged={x['file']:x for x in previous.get('files',[])}
+        merged.update(records)
+        if len(merged)>10000:raise ValueError('Gazette archive capacity')
+        return dict(source=url,sha256=digest(raw),files=sorted(merged.values(),key=lambda x:x['file']),current_feed_count=len(items),unique_feed_count=len(records),future_dated_count=scheduled,unverified_date_count=len(invalid_dates),license='Link and date metadata only; no document reproduced',authority='Official Canada Gazette publication notices',scope='Part '+part+'; publisher date is not effective date; no tax rate or legal interpretation')
+    return state(previous,now,fetch)
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -500,6 +544,7 @@ def refresh(previous,checked,robots,now,ua):
         qet_sk=pool.submit(qet_statute,old.get('qet_sk',{}),checked,now,'SK')
         cross=pool.submit(bracket_crosscheck,old.get('bracket_crosscheck',{}),checked,now)
         qc_finance=pool.submit(qc_finance_thresholds,old.get('qc_finance_thresholds',{}),checked,now)
+        gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
         workbooks=pool.submit(ontario_workbooks,old.get('ontario_workbooks',{}),results['ontario_personal_tax'],checked,now)
@@ -507,4 +552,5 @@ def refresh(previous,checked,robots,now,ua):
         repo=mirror.result()
         sections=pool.submit(law_sections,old.get('law_sections',{}),repo,checked,now)
         results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result(),qet_on=qet_on.result(),qet_bc=qet_bc.result(),qet_sk=qet_sk.result(),bracket_crosscheck=cross.result(),qc_finance_thresholds=qc_finance.result())
+        results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results
