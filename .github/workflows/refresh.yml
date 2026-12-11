@@ -4,7 +4,7 @@ on:
     - cron: '17 */6 * * *'
   workflow_dispatch:
   push:
-    paths: ['refresh.py', 'tax_refresh.py', 'tax_open_sources.py', 'tax_sources.json', '.github/workflows/refresh.yml']
+    paths: ['refresh.py', 'tax_refresh.py', 'tax_open_sources.py', 'tax_change_ledger.py', 'tax_sources.json', '.github/workflows/refresh.yml']
 permissions:
   contents: write
 concurrency:
@@ -31,6 +31,7 @@ jobs:
         run: |
           rc=0
           python3 refresh.py || rc=$?
+          python3 tax_change_ledger.py || exit 1
           python3 tax_refresh.py || rc=1
           test -s registry.json
           test -s tax_snapshot.json

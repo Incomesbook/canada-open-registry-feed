@@ -87,6 +87,8 @@ def main():
         other_job=pool.submit(tax_open_sources.refresh,previous.get('open_sources',{}),checked,robots,now,UA)
         state=calc_job.result();other=other_job.result()
     out=dict(schema=1,checked=now(),source_count=len(catalog['sources']),production_eligible=False,calcbloc=state,open_sources=other)
+    import tax_change_ledger
+    out['change_ledger']=tax_change_ledger.build(previous,out)
     with tempfile.NamedTemporaryFile(dir=ROOT,delete=False,mode='w',encoding='utf-8',newline='\n') as f:
         path=f.name; json.dump(out,f,ensure_ascii=False,separators=(',',':')); f.write('\n')
     os.replace(path,OUT)
