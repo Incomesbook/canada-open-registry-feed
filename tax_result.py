@@ -82,6 +82,9 @@ def main():
     raw=(ROOT/'tax_snapshot.json').read_bytes().replace(b'\r\n',b'\n');d=json.loads(raw);result=compact(raw)
     legal,review=legal_review_manifest(d)
     result['legal_review']=legal
+    result['qet_statutes']={k:{'status':v.get('status'),'checked':v.get('checked'),'error':v.get('error'),'rows':v.get('rows',[]) if v.get('status')=='ok' else []} for k,v in d['open_sources'].items() if k in ('qet_on','qet_bc','qet_sk')}
+    result['bracket_crosscheck']={k:v for k,v in d['open_sources'].get('bracket_crosscheck',{}).items() if k in ('status','checked','error','source','sha256','rows','scope')}
+    result['qc_finance_thresholds']={k:v for k,v in d['open_sources'].get('qc_finance_thresholds',{}).items() if k in ('status','checked','error','source','sha256','rows','scope','latest_year')}
     client,parts=client_files(d,review)
     result['client']={'path':'tax_client.json','bytes':len(client),'sha256':sha(client)}
     out=encode(result)

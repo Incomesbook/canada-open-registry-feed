@@ -318,6 +318,173 @@ def taxtips_notices(previous,checked,now):
         return dict(source=TAXTIPS_RSS_URL,sha256=digest(raw),files=sorted(merged.values(),key=lambda x:x['file']),current_feed_count=len(items),license='link-and-publication-date-metadata-only; no article or table copied',attribution='TaxTips.ca, https://www.taxtips.ca/',scope='Editorial update notices only; not numeric tax evidence, not legal changes',authority='publisher RSS notifications')
     return state(previous,now,fetch)
 
+
+# Current consolidated statute references; no trust qualification or tax liability inferred.
+QET_ON_URL='https://www.ontario.ca/laws/api/v2/legislation/en/doc-search/statute/07t11'
+QET_BC_URL='https://free.bcpublications.ca/civix/document/id/complete/statreg/96215_01'
+def qet_statute_text(html):
+    from html import unescape
+    return ' '.join(unescape(re.sub(r'<[^>]*>',' ',html)).split())
+def qet_one(pattern,text):
+    m=re.findall(pattern,text)
+    if len(m)!=1:raise ValueError('QET statutory identity/ambiguity')
+    return m[0]
+def qet_rate(s):
+    import decimal
+    r=decimal.Decimal(s)/100
+    if not decimal.Decimal('0')<r<decimal.Decimal('1'):raise ValueError('QET rate')
+    return str(r)
+def parse_qet_on(raw):
+    d=json.loads(raw)
+    if d['state']!='current' or d['title']!='Taxation Act, 2007, S.O. 2007, c. 11, Sched. A' or d['docSource']!='elaws/07t11_e.html':raise ValueError('Ontario statute identity')
+    asof=datetime.datetime.fromisoformat(d['dateFrom']).date()
+    if asof>datetime.date.today():raise ValueError('Ontario future consolidation')
+    t=qet_statute_text(d['content'])
+    qet_one(r'Despite subsection \(1\), the amount of tax payable under this Division for a taxation year by an individual that is a qualifying environmental trust at the end of the year is the amount determined by multiplying the amount of the trust’s income for the year for the purposes of Part XII\.4 of the Federal Act by the percentage that would be the basic rate of tax for a corporation that has the same taxation year\.',t)
+    # Require all historical periods and the final open-ended band. A new band invalidates this parser.
+    rate=qet_one(r'A corporation’s basic rate of tax for a taxation year is the sum of, \(a\) 14 per cent multiplied by the ratio of the number of days in the taxation year that are before July 1, 2010 to the total number of days in the taxation year; \(b\) 12 per cent multiplied by the ratio of the number of days in the taxation year that are after June 30, 2010 and before July 1, 2011 to the total number of days in the taxation year; \(c\) (\d+(?:\.\d+)?) per cent multiplied by the ratio of the number of days in the taxation year that are after June 30, 2011 to the total number of days in the taxation year\. \(d\), \(e\) Repealed',t)
+    return {'region':'ON','rate':qet_rate(rate),'rate_basis':'Part XII.4 income times corporate basic rate, for a tax year wholly within the final rate period','effective_from':'2011-07-01','consolidation_date':asof.isoformat(),'statute':'Taxation Act, 2007','sections':['5(2)','29(2)(c)'],'source':QET_ON_URL,'source_sha256':digest(raw),'license':'Ontario legal materials, unofficial derived reference','license_url':'https://www.ontario.ca/page/copyright-information','production_eligible':False}
+def parse_qet_bc(raw):
+    t=qet_statute_text(raw.decode('utf-8'))
+    date=qet_one(r'This Act is current to ([A-Z][a-z]+ \d{1,2}, \d{4})',t)
+    asof=datetime.datetime.strptime(date,'%B %d, %Y').date()
+    if not 0<=(datetime.date.today()-asof).days<=90 or 'Income Tax Act [RSBC 1996] CHAPTER 215' not in t:raise ValueError('BC current consolidation')
+    rate=qet_one(r'Qualifying environmental trusts: tax and tax credit 25 \(1\) In this section, "qualifying environmental trust" means a qualifying environmental trust, as defined in section 248 \(1\) of the federal Act, except that a reference in that definition to "province" is to be read as a reference to British Columbia\. \(2\) For each taxation year, a qualifying environmental trust must pay tax equal to (\d+(?:\.\d+)?)% of its income that is subject to tax under Part XII\.4 of the federal Act for that taxation year, and for these purposes Part XII\.4 of the federal Act applies\.',t)
+    return {'region':'BC','rate':qet_rate(rate),'rate_basis':'Part XII.4 income; BC trust as defined in s25(1)','effective_from':None,'consolidation_date':asof.isoformat(),'statute':'Income Tax Act [RSBC 1996] c215','sections':['25(1)','25(2)'],'source':QET_BC_URL,'source_sha256':digest(raw),'license':'BC King’s Printer; derived statutory facts only','license_url':'https://www.bclaws.gov.bc.ca/faq.html','production_eligible':False}
+def qet_statute(previous,checked,now,region):
+    url,parse={'ON':(QET_ON_URL,parse_qet_on),'BC':(QET_BC_URL,parse_qet_bc),'SK':(QET_SK_URL,parse_qet_sk)}[region]
+    def fetch():
+        raw=sk_checked(url,4000000) if region=='SK' else checked(url,4000000);r=parse(raw)
+        # Stable rate/rule record; changing publication metadata does not replace evidence silently.
+        return dict(source=url,sha256=digest(raw),rows=[r],scope='Consolidated statutory QET rate reference, not an eligibility decision or personal liability',license=r['license'],authority='provincial statutory publication')
+    return state(previous,now,fetch)
+
+
+QET_SK_URL='https://publications.saskatchewan.ca/api/v1/products/583/formats/806/download'
+def sk_checked(url,limit):
+    # Fixed official endpoint only. Native curl uses OS trust store; no insecure flag, no redirect.
+    import subprocess,shutil,urllib.robotparser
+    if url!=QET_SK_URL:raise ValueError('SK endpoint')
+    exe=shutil.which('curl.exe') or shutil.which('curl')
+    if not exe:raise ValueError('native TLS client unavailable')
+    def get(u,n):
+        p=subprocess.run([exe,'--silent','--show-error','--max-time','20','--max-filesize',str(n),'--proto','=https','--user-agent','CanadaOpenRegistryFeed/1.0','--write-out','\n%{http_code}',u],capture_output=True,timeout=24,check=True)
+        b,code=p.stdout.rsplit(b'\n',1)
+        if len(b)>n:raise ValueError('SK response size')
+        return b,int(code)
+    b,c=get('https://publications.saskatchewan.ca/robots.txt',250000)
+    rp=urllib.robotparser.RobotFileParser()
+    if c==404:rp.parse(['User-agent: *','Allow: /'])
+    elif c==200:rp.parse(b.decode('utf-8').splitlines())
+    else:raise ValueError('SK robots HTTP '+str(c))
+    if not rp.can_fetch('CanadaOpenRegistryFeed/1.0',url):raise ValueError('SK robots denied')
+    b,c=get(url,limit)
+    if c!=200:raise ValueError('SK HTTP '+str(c))
+    return b
+def pdf_text(raw):
+    import shutil,subprocess,unicodedata
+    if not raw.startswith(b'%PDF-') or len(raw)>4000000:raise ValueError('PDF identity/size')
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        exe=shutil.which('pdftotext')
+        if not exe:raise ValueError('PDF text engine unavailable')
+        p=subprocess.run([exe,'-enc','UTF-8','-','-'],input=raw,capture_output=True,timeout=45,check=True)
+        if len(p.stdout)>10000000:raise ValueError('PDF text size')
+        pages=p.stdout.decode('utf-8').split('\f')
+    else:
+        f=PdfReader(io.BytesIO(raw))
+        if not 1<=len(f.pages)<=500:raise ValueError('PDF page count')
+        pages=[p.extract_text() or '' for p in f.pages]
+    if not 1<=len(pages)<=501:raise ValueError('PDF page count')
+    return [' '.join(unicodedata.normalize('NFKC',p).split()) for p in pages]
+def parse_qet_sk(raw):
+    pages=pdf_text(raw)
+    cover=pages[0]
+    if not re.search(r'Chapter I[-‑‐]2\.01',cover) or 'Statutes of Saskatchewan, 2000' not in cover or 'This consolidation is not official' not in cover:raise ValueError('SK act identity')
+    p=[s for s in pages if 'Rates of tax' in s and 'For the purposes of sections 56.1 to 56.3 and 64.2, the rate of tax GR is:' in s]
+    if len(p)!=1:raise ValueError('SK s56 identity')
+    rate=qet_one(r'56\s*\(1\) For the purposes of sections 56\.1 to 56\.3 and 64\.2, the rate of tax GR is: \(a\) 11\.5% for the period commencing on July 1, 2017 and ending on December 31, 2017; and \(b\) (\d+(?:\.\d+)?)% for the period commencing January 1, 2018\. \(2\)',p[0])
+    q=[s for s in pages if 'Mining reclamation trust tax credit' in s and 'For each taxation year, a qualifying environmental trust must pay a tax' in s]
+    if len(q)!=1:raise ValueError('SK s67 identity')
+    qet_one(r'67\s*\(1\) This section applies to qualifying environmental trusts that relate to mines situated in Saskatchewan\. \(2\) For each taxation year, a qualifying environmental trust must pay a tax equal to the total of all amounts T calculated in accordance with the following formula with respect to each period in the taxation year to which a different rate of tax set out in subsection 56\(1\) applies:',q[0])
+    if 'GR is the rate of tax set out in subsection 56(1) that applies to the period in the taxation year;' not in q[0] or 'Part XII.4 of the federal Act' not in q[0] or 'DP is the number of days in the period in the taxation year;' not in q[0] or 'DY is the number of days in the taxation year.' not in q[0]:raise ValueError('SK formula scope')
+    return {'region':'SK','rate':qet_rate(rate),'rate_basis':'Section 67 mine-related QET only; Part XII.4 income times general corporate rate weighted by days, for a tax year wholly within final rate period','effective_from':'2018-01-01','consolidation_date':None,'statute':'The Income Tax Act, 2000, SS 2000 c I-2.01','sections':['56(1)(b)','67(1)','67(2)'],'source':QET_SK_URL,'source_sha256':digest(raw),'license':'Saskatchewan King’s Printer; numerical facts and section references only, unofficial consolidation','license_url':'https://www.saskatchewan.ca/Copyright','production_eligible':False}
+BRACKET_CSV='https://canadataxplanner.com/canada-tax-brackets-'
+def bracket_fingerprint(bands):
+    import decimal
+    def canon(x):
+        n=decimal.Decimal(str(x))
+        if not n.is_finite():raise ValueError('nonfinite bracket')
+        return format(n.normalize(),'f') if n else '0'
+    return digest(json.dumps([[canon(a),None if b is None else canon(b),canon(c)] for a,b,c in bands],separators=(',',':')).encode())
+def bracket_crosscheck(previous,checked,now):
+    def fetch():
+        import decimal,collections
+        y=datetime.date.today().year
+        url=BRACKET_CSV+str(y+1)+'.csv'
+        raw=checked(url,100000)
+        rd=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
+        if rd.fieldnames!=['year','jurisdiction_code','jurisdiction','bracket','from_cad','to_cad','rate_percent','basic_personal_amount_cad','status']:raise ValueError('bracket CSV schema')
+        groups=collections.defaultdict(list)
+        for r in rd:
+            if None in r or any(v is None for v in r.values()) or int(r['year']) not in (y,y+1) or r['jurisdiction_code'] not in REGIONS|{'FED'} or r['status'] not in ('final','provisional','pending'):raise ValueError('bracket CSV scope')
+            groups[(int(r['year']),r['jurisdiction_code'])].append(r)
+        if set(groups)!={(yr,reg) for yr in (y,y+1) for reg in REGIONS|{'FED'}}:raise ValueError('bracket CSV coverage')
+        rows=[]
+        for (yr,reg),g in sorted(groups.items()):
+            g.sort(key=lambda r:int(r['bracket']))
+            prior=decimal.Decimal(0);bands=[]
+            for i,r in enumerate(g):
+                lo=decimal.Decimal(r['from_cad']);hi=decimal.Decimal(r['to_cad']) if r['to_cad'] else None;rate=decimal.Decimal(r['rate_percent'])/100
+                if int(r['bracket'])!=i+1 or lo!=prior or not lo.is_finite() or not rate.is_finite() or not 0<rate<1 or (hi is not None and (not hi.is_finite() or hi<=lo)) or (hi is None)!=(i==len(g)-1):raise ValueError('bracket CSV continuity')
+                bands.append((lo,hi,rate));prior=hi
+            rows.append({'year':yr,'region':reg,'bands':len(bands),'fingerprint':bracket_fingerprint(bands),'threshold_fingerprint':digest(json.dumps([int(b) for a,b,c in bands if b is not None],separators=(',',':')).encode()),'publisher_status':'final' if all(r['status']=='final' for r in g) else 'provisional'})
+        return dict(source=url,sha256=digest(raw),rows=rows,scope='Numerical fingerprint cross-check only, no third-party table republished; publisher uses CRA T4127, not independent legal authority',license='Derived non-reversible fingerprints and counts only',authority='secondary publisher')
+    return state(previous,now,fetch)
+
+QC_FINANCE_PUBLICATIONS='https://www.quebec.ca/gouvernement/ministeres-organismes/finances/publications'
+def parse_qc_finance_thresholds(raw,year,url):
+    pages=pdf_text(raw)
+    target=[p for p in pages if 'TABLEAU 3' in p and 'Table d’imposition' in p and 'Seuil maximal de la première tranche de revenu imposable' in p]
+    if len(target)!=1:raise ValueError('QC finance table identity')
+    t=target[0]
+    if not re.search(r'\b'+str(year-1)+r'\s+'+str(year)+r'\s+Table d’imposition',t):raise ValueError('QC finance year')
+    money=r'(\d{1,3} \d{3})'
+    values=[]
+    for label in ('première','deuxième','troisième'):
+        x=qet_one('Seuil maximal de la '+label+r' tranche de revenu imposable '+money+' '+money+r'(?=\s*[–—-])',t)
+        values.append([int(v.replace(' ','')) for v in x])
+    bpa=qet_one(r'Montant personnel de base '+money+' '+money+r'\s+Montant des besoins essentiels reconnus',t)
+    out=[]
+    for i,y in enumerate((year-1,year)):
+        bounds=[v[i] for v in values]
+        if not 0<bounds[0]<bounds[1]<bounds[2]:raise ValueError('QC thresholds continuity')
+        out.append({'year':y,'region':'QC','thresholds_CAD':bounds,'basic_personal_amount_CAD':int(bpa[i].replace(' ','')),'source':url,'source_sha256':digest(raw),'scope':'Published indexed thresholds only; no marginal rate determination','production_eligible':False})
+    return out
+def qc_finance_thresholds(previous,checked,now):
+    def fetch():
+        from html import unescape
+        y=datetime.date.today().year
+        page=checked(QC_FINANCE_PUBLICATIONS,4000000).decode('utf-8')
+        found={}
+        for a in re.findall(r'<a\b[^>]*>.*?</a>',page,re.S|re.I):
+            name=qet_statute_text(a)
+            m=re.search(r"Paramètres du régime d['’]imposition des particuliers\s*[-–]\s*(20\d{2})",name)
+            if not m:continue
+            yr=int(m[1])
+            if yr not in (y,y+1):continue
+            url=unescape(qet_one(r'href="([^"]+)"',a))
+            if url!='https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTFR_RegimeImpot'+str(yr)+'.pdf':raise ValueError('QC PDF URL identity')
+            if yr in found and found[yr]!=url:raise ValueError('QC PDF duplicate')
+            found[yr]=url
+        if not found:raise ValueError('QC finance publication missing')
+        yr=max(found)
+        if previous.get('latest_year',0)>yr:raise ValueError('QC publication regression')
+        raw=checked(found[yr],2000000);rows=parse_qc_finance_thresholds(raw,yr,found[yr])
+        return dict(source=found[yr],sha256=digest(raw),rows=rows,latest_year=yr,scope='Official indexed thresholds and basic personal amount, no rates inferred',authority='Quebec Ministry of Finance',license='Derived numerical facts only; no publication reproduced')
+    return state(previous,now,fetch)
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -326,11 +493,16 @@ def refresh(previous,checked,robots,now,ua):
         mirror=pool.submit(law_repo_inventory,old.get('law_repo',{}),checked,now)
         fon=pool.submit(fon_rates,old.get('fon_rates',{}),checked,now)
         notices=pool.submit(taxtips_notices,old.get('taxtips_notices',{}),checked,now)
+        qet_on=pool.submit(qet_statute,old.get('qet_on',{}),checked,now,'ON')
+        qet_bc=pool.submit(qet_statute,old.get('qet_bc',{}),checked,now,'BC')
+        qet_sk=pool.submit(qet_statute,old.get('qet_sk',{}),checked,now,'SK')
+        cross=pool.submit(bracket_crosscheck,old.get('bracket_crosscheck',{}),checked,now)
+        qc_finance=pool.submit(qc_finance_thresholds,old.get('qc_finance_thresholds',{}),checked,now)
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
         workbooks=pool.submit(ontario_workbooks,old.get('ontario_workbooks',{}),results['ontario_personal_tax'],checked,now)
         laws=pool.submit(legis_index,old.get('law_index',{}),results['federal_laws_index'],checked,now)
         repo=mirror.result()
         sections=pool.submit(law_sections,old.get('law_sections',{}),repo,checked,now)
-        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result())
+        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result(),qet_on=qet_on.result(),qet_bc=qet_bc.result(),qet_sk=qet_sk.result(),bracket_crosscheck=cross.result(),qc_finance_thresholds=qc_finance.result())
     return results

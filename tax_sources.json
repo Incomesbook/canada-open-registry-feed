@@ -1382,10 +1382,10 @@
       "name": "QC-PUBLICATIONS",
       "url": "https://www.quebec.ca/gouvernement/ministeres-organismes/finances/publications",
       "role": "official_reference",
-      "status": "existing_local_adapter",
-      "auto_data": false,
-      "api_status": "existing Account Cost API parser",
-      "redistribution": "not authorized for cloud data by this manifest",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official publication discovery and bounded PDF numeric thresholds; current/next year",
+      "redistribution": "Derived numeric facts and citations only",
       "local_adapter_keys": [
         "QC-PUBLICATIONS"
       ],
@@ -1884,6 +1884,50 @@
       "api_status": "free RSS no key; links and dates only",
       "redistribution": "No full article/table content copied; link and publication date metadata only",
       "note": "Rolling feed archived without treating expired notices as repealed laws."
+    },
+    {
+      "id": "qet-bc-statute",
+      "name": "BC QET statutory rate",
+      "url": "https://free.bcpublications.ca/civix/document/id/complete/statreg/96215_01",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free public King's Printer HTML, checked robots; derived rate and citation only",
+      "redistribution": "Derived reference facts/fingerprints; no full document copied",
+      "note": "Not a determination of tax liability or legal eligibility. Year/version and source status tracked."
+    },
+    {
+      "id": "qet-on-statute",
+      "name": "Ontario QET statutory rate",
+      "url": "https://www.ontario.ca/laws/api/v2/legislation/en/doc-search/statute/07t11",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free public e-Laws JSON; derived rate and citation only",
+      "redistribution": "Derived reference facts/fingerprints; no full document copied",
+      "note": "Not a determination of tax liability or legal eligibility. Year/version and source status tracked."
+    },
+    {
+      "id": "qet-sk-statute",
+      "name": "Saskatchewan mine-related QET statutory rate",
+      "url": "https://publications.saskatchewan.ca/api/v1/products/583/formats/806/download",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free current consolidation PDF; verified native TLS and robots; derived numerical facts and citation only",
+      "redistribution": "Derived reference facts/fingerprints; no full document copied",
+      "note": "Not a determination of tax liability or legal eligibility. Year/version and source status tracked."
+    },
+    {
+      "id": "brackets-csv-crosscheck",
+      "name": "CanadaTaxPlanner bracket fingerprint cross-check",
+      "url": "https://canadataxplanner.com/canada-tax-brackets-2027.csv",
+      "role": "secondary_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free public CSV download; per-year/per-region numerical SHA256 and count only, no table or service republication",
+      "redistribution": "Derived reference facts/fingerprints; no full document copied",
+      "note": "Not a determination of tax liability or legal eligibility. Year/version and source status tracked."
     }
   ],
   "coverage": {
@@ -1895,7 +1939,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 166,
+    "total_catalog_links": 170,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
