@@ -29,6 +29,8 @@ jobs:
       - name: Install pinned PDF parser in runner only
         shell: bash
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
           python3 -m venv "$RUNNER_TEMP/tax-pdf-venv"
           printf '%s\n' 'pypdf==7.2.0 --hash=sha256:5edb9b033dd55cecead9303370e6854c1a3b979669bde1c46024cde0228405b1' > "$RUNNER_TEMP/tax-pdf-requirements.txt"
           "$RUNNER_TEMP/tax-pdf-venv/bin/python" -m pip install --require-hashes --no-deps --only-binary=:all: -r "$RUNNER_TEMP/tax-pdf-requirements.txt"

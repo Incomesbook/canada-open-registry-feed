@@ -387,18 +387,19 @@ def pdf_text(raw):
     if not raw.startswith(b'%PDF-') or len(raw)>4000000:raise ValueError('PDF identity/size')
     try:
         from pypdf import PdfReader
-    except ImportError:
-        exe=shutil.which('pdftotext')
-        if not exe:raise ValueError('PDF text engine unavailable')
-        p=subprocess.run([exe,'-enc','UTF-8','-','-'],input=raw,capture_output=True,timeout=45,check=True)
-        if len(p.stdout)>10000000:raise ValueError('PDF text size')
-        pages=p.stdout.decode('utf-8').split('\f')
-    else:
         f=PdfReader(io.BytesIO(raw))
         if not 1<=len(f.pages)<=500:raise ValueError('PDF page count')
         pages=[p.extract_text() or '' for p in f.pages]
+    except Exception as e:
+        if not isinstance(e,ImportError) and type(e).__name__!='DependencyError':raise
+        exe=shutil.which('pdftotext')
+        if not exe:raise ValueError('PDF text engine unavailable') from e
+        p=subprocess.run([exe,'-enc','UTF-8','-','-'],input=raw,capture_output=True,timeout=45,check=True)
+        if len(p.stdout)>10000000:raise ValueError('PDF text size')
+        pages=p.stdout.decode('utf-8').split('\f')
     if not 1<=len(pages)<=501:raise ValueError('PDF page count')
     return [' '.join(unicodedata.normalize('NFKC',p).split()) for p in pages]
+
 def parse_qet_sk(raw):
     pages=pdf_text(raw)
     cover=pages[0]
