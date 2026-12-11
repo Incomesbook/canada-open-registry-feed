@@ -229,17 +229,108 @@ def law_sections(previous,repo,checked,now):
         if len({r['id'] for r in rows})!=len(rows):raise ValueError('section coverage')
         return dict(source='https://github.com/justicecanada/laws-lois-xml',commit=commit,documents={p:h for p,h,_ in results},rows=rows,sha256=digest(json.dumps({r['id']:r['sha256'] for r in rows},sort_keys=True).encode()),license='OGL-Canada',attribution='Department of Justice Canada; derived section index, not official reproduction',scope='Five selected federal Acts, all Section elements plus complete-document hashes; no automatic legal interpretation or eligibility',authority='official XML structural evidence')
     return state(previous,now,fetch)
+
+FON_URL='https://financesofthenation.ca/tools/fon-tax-rates-explorer.html'
+def parse_fon(raw):
+    import math
+    html=raw.decode('utf-8')
+    marker='window.FON_DATA = '
+    if html.count(marker)!=1:raise ValueError('FON data identity')
+    d,_=json.JSONDecoder().raw_decode(html.split(marker,1)[1])
+    meta=d['meta']
+    if meta['tool_name']!='Tax Rates Explorer' or meta['tool_url']!='https://financesofthenation.ca/statutory-tax-rates/' or not meta['licence_text'].startswith('Licensed under CC BY 4.0.') or 'https://creativecommons.org/licenses/by/4.0/' not in html:raise ValueError('FON source/licence')
+    build=datetime.datetime.strptime(meta['build_date'],'%B %d, %Y').date()
+    if build>datetime.date.today():raise ValueError('future FON build')
+    stat=d['stat'];fuel=d['fuel'];years=stat['years'];months=fuel['months']
+    if years!=list(range(1960,meta['latest_year']+1)) or not 2026<=years[-1]<=datetime.date.today().year+1:raise ValueError('FON annual period')
+    if not months or months[0]!='1922-04' or months[-1]!=meta['latest_month'] or len(months)>3000:raise ValueError('FON monthly period')
+    def month_number(x):
+        if not re.fullmatch(r'\d{4}-(?:0[1-9]|1[0-2])',x):raise ValueError('FON month')
+        return int(x[:4])*12+int(x[-2:])
+    if any(month_number(b)!=month_number(a)+1 for a,b in zip(months,months[1:])):raise ValueError('FON month continuity')
+    codes=set('AB BC MB NB NL NS NT NU ON PE QC SK YT AVG'.split())
+    if len(stat['provinces'])!=len(codes) or {p['code'] for p in stat['provinces']}!=codes:raise ValueError('FON regions')
+    tax_ids={str(t['taxid']):t for t in stat['taxes']}
+    if {k:t['key'] for k,t in tax_ids.items()}!={'1':'cit','2':'sbt','3':'mp','4':'pit','5':'sales'} or set(stat['series'])!=set(tax_ids):raise ValueError('FON categories')
+    files=[]
+    def numeric(v,bound):
+        if v is not None and (type(v) not in (int,float) or not math.isfinite(v) or abs(v)>bound):raise ValueError('FON numeric')
+    def add(name,data):
+        b=json.dumps(data,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')
+        files.append({'file':name,'sha256':digest(b),'source':FON_URL,'data':data})
+    for tax,regions in sorted(stat['series'].items()):
+        expected=codes if tax=='4' else codes-{'NT','NU','YT'}
+        if set(regions)!=expected:raise ValueError('FON tax region coverage')
+        for region,values in sorted(regions.items()):
+            if set(values)!=set('fpt') or any(not isinstance(v,list) or len(v)!=len(years) for v in values.values()):raise ValueError('FON series shape')
+            for v in values.values():
+                for x in v:numeric(x,2)
+            add('stat/'+tax+'/'+region,{'tax':tax_ids[tax],'region':region,'years':years,'rates':values,'unit':'fraction','scope':'Annual published reference; not effective-day rates or personal liability'})
+    jurisdiction={j['code']:j for j in fuel['jurisdictions']}
+    if len(jurisdiction)!=len(fuel['jurisdictions']) or set(jurisdiction)!=set('VAN VIC BC AB SK MB ON MTL QC NB NS PE NL'.split()) or set(fuel['series'])!=set(jurisdiction):raise ValueError('FON fuel region coverage')
+    for region,columns in sorted(fuel['series'].items()):
+        if not columns or len(columns)>30:raise ValueError('FON fuel columns')
+        for name,runs in columns.items():
+            if not isinstance(runs,list) or not runs:raise ValueError('FON RLE series')
+            total=0
+            for pair in runs:
+                if not isinstance(pair,list) or len(pair)!=2 or type(pair[1]) is not int or pair[1]<=0:raise ValueError('FON RLE pair')
+                numeric(pair[0],1000);total+=pair[1]
+            if total!=len(months):raise ValueError('FON RLE period coverage')
+        comp=[x for x in fuel['components'] if x['sheet']==jurisdiction[region]['sheet']]
+        if not comp or any(x['column'] not in columns for x in comp):raise ValueError('FON component mapping')
+        add('fuel/'+region,{'jurisdiction':jurisdiction[region],'months':months,'columns_rle':columns,'components':comp,'unit':'cents_per_litre','scope':'Monthly published fuel-tax components; null means no published observation'})
+    if {x['sheet'] for x in fuel['components']}-{j['sheet'] for j in jurisdiction.values()}:raise ValueError('FON orphan component')
+    return dict(source=FON_URL,sha256=digest(raw),files=files,license='CC-BY-4.0',attribution='Finances of the Nation Tax Rates Explorer, https://financesofthenation.ca/statutory-tax-rates/ ; CC BY 4.0',license_url='https://creativecommons.org/licenses/by/4.0/',build_date=build.isoformat(),latest_year=years[-1],latest_month=months[-1],stat_years=len(years),fuel_months=len(months),scope='All published annual rate series and monthly fuel component series; normalized JSON, not QET or complete tax calculations',authority='supplementary research dataset')
+def fon_rates(previous,checked,now):
+    def fetch():
+        result=parse_fon(checked(FON_URL))
+        if not {x['file'] for x in previous.get('files',[])}.issubset({x['file'] for x in result['files']}) or result['latest_year']<previous.get('latest_year',0) or result['latest_month']<previous.get('latest_month',''):raise ValueError('FON coverage loss')
+        return result
+    return state(previous,now,fetch)
+
+
+TAXTIPS_RSS_URL='https://www.taxtips.ca/feed.xml'
+def taxtips_notices(previous,checked,now):
+    """Publisher-provided notification feed; retain links/dates only, not protected table/article content."""
+    def fetch():
+        from email.utils import parsedate_to_datetime
+        raw=checked(TAXTIPS_RSS_URL,250000)
+        if b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():raise ValueError('unsafe RSS')
+        root=ET.fromstring(raw)
+        if root.tag!='rss' or root.find('channel') is None:raise ValueError('RSS schema')
+        items=root.findall('channel/item')
+        if not 1<=len(items)<=500:raise ValueError('RSS count')
+        records={}
+        for x in items:
+            link=x.findtext('link');pub=x.findtext('pubDate')
+            u=urllib.parse.urlsplit(link or '')
+            if u.scheme!='https' or u.hostname not in ('taxtips.ca','www.taxtips.ca','mailchi.mp','www.linkedin.com','www.canada.ca') or u.query or u.username or u.password or u.port not in (None,443) or len(link)>2000:raise ValueError('RSS link identity')
+            stamp=parsedate_to_datetime(pub)
+            if stamp.tzinfo is None or stamp>datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=1):raise ValueError('RSS timestamp')
+            item={'link':link,'published':stamp.astimezone(datetime.timezone.utc).isoformat()}
+            key=link+'|'+item['published']
+            records[key]={'file':digest(key.encode()),'sha256':digest(json.dumps(item,sort_keys=True).encode()),'source':TAXTIPS_RSS_URL,'data':item}
+        # RSS is rolling, not a complete archive. Keep seen notices to avoid classifying expiry as a legal removal.
+        merged={x['file']:x for x in previous.get('files',[])}
+        merged.update({x['file']:x for x in records.values()})
+        if len(merged)>5000:raise ValueError('RSS archive capacity')
+        return dict(source=TAXTIPS_RSS_URL,sha256=digest(raw),files=sorted(merged.values(),key=lambda x:x['file']),current_feed_count=len(items),license='link-and-publication-date-metadata-only; no article or table copied',attribution='TaxTips.ca, https://www.taxtips.ca/',scope='Editorial update notices only; not numeric tax evidence, not legal changes',authority='publisher RSS notifications')
+    return state(previous,now,fetch)
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         jobs={k:pool.submit(metadata,k,old.get(k,{}),checked,now) for k in DATASETS}
         f=pool.submit(freelancer,old.get('freelancer',{}),checked,now)
         mirror=pool.submit(law_repo_inventory,old.get('law_repo',{}),checked,now)
+        fon=pool.submit(fon_rates,old.get('fon_rates',{}),checked,now)
+        notices=pool.submit(taxtips_notices,old.get('taxtips_notices',{}),checked,now)
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
         workbooks=pool.submit(ontario_workbooks,old.get('ontario_workbooks',{}),results['ontario_personal_tax'],checked,now)
         laws=pool.submit(legis_index,old.get('law_index',{}),results['federal_laws_index'],checked,now)
         repo=mirror.result()
         sections=pool.submit(law_sections,old.get('law_sections',{}),repo,checked,now)
-        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result())
+        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result())
     return results

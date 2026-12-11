@@ -409,30 +409,31 @@
       "name": "Finances of the Nation",
       "url": "https://financesofthenation.ca/statutory-tax-rates/",
       "role": "secondary_reference",
-      "status": "candidate",
+      "status": "open_dataset_documented",
       "auto_data": false,
-      "api_status": "unverified",
-      "redistribution": "unverified"
+      "api_status": "CC BY 4.0 dataset enabled through explorer adapter",
+      "redistribution": "CC-BY-4.0"
     },
     {
       "id": "src-041",
       "name": "Finances of the Nation — Data",
       "url": "https://financesofthenation.ca/pages/fon-data.html",
       "role": "secondary_reference",
-      "status": "candidate",
+      "status": "open_dataset_documented",
       "auto_data": false,
-      "api_status": "unverified",
-      "redistribution": "unverified"
+      "api_status": "CC BY 4.0 dataset enabled through explorer adapter",
+      "redistribution": "CC-BY-4.0"
     },
     {
       "id": "src-042",
       "name": "Finances of the Nation — Explorer",
       "url": "https://financesofthenation.ca/tools/fon-tax-rates-explorer.html",
       "role": "secondary_reference",
-      "status": "candidate",
-      "auto_data": false,
-      "api_status": "unverified",
-      "redistribution": "unverified"
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key public JSON validated",
+      "redistribution": "CC-BY-4.0",
+      "note": "58 annual statutory-rate series, 13 fuel component series; not QET or personal liability."
     },
     {
       "id": "src-043",
@@ -1872,6 +1873,17 @@
         "CRA-FHSA-PARAMETERS"
       ],
       "local_auto": true
+    },
+    {
+      "id": "taxtips-rss",
+      "name": "TaxTips public RSS notifications",
+      "url": "https://www.taxtips.ca/feed.xml",
+      "role": "editorial_notice",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free RSS no key; links and dates only",
+      "redistribution": "No full article/table content copied; link and publication date metadata only",
+      "note": "Rolling feed archived without treating expired notices as repealed laws."
     }
   ],
   "coverage": {
@@ -1883,7 +1895,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 165,
+    "total_catalog_links": 166,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
