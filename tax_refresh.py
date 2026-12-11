@@ -29,9 +29,9 @@ def robots(url):
         if e.code==404: return True
         raise
     return rp.can_fetch(UA,url)
-def checked(url):
+def checked(url,limit=LIMIT):
     if not robots(url): raise ValueError('robots denied')
-    return request(url)
+    return request(url,limit)
 def api(path): return json.loads(checked(API+path))
 def valid_rows(raw,year,region):
     rd=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
@@ -81,11 +81,20 @@ def main():
     catalog=json.loads(CAT.read_text(encoding='utf-8'))
     if catalog.get('schema')!=1 or len({r['id'] for r in catalog['sources']})!=len(catalog['sources']): raise ValueError('catalog')
     previous=json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
-    state=calcbloc(previous.get('calcbloc',{}))
-    out=dict(schema=1,checked=now(),source_count=len(catalog['sources']),production_eligible=False,calcbloc=state)
+    import tax_open_sources
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        calc_job=pool.submit(calcbloc,previous.get('calcbloc',{}))
+        other_job=pool.submit(tax_open_sources.refresh,previous.get('open_sources',{}),checked,robots,now,UA)
+        state=calc_job.result();other=other_job.result()
+    out=dict(schema=1,checked=now(),source_count=len(catalog['sources']),production_eligible=False,calcbloc=state,open_sources=other)
     with tempfile.NamedTemporaryFile(dir=ROOT,delete=False,mode='w',encoding='utf-8',newline='\n') as f:
         path=f.name; json.dump(out,f,ensure_ascii=False,separators=(',',':')); f.write('\n')
     os.replace(path,OUT)
     print(json.dumps(dict(status=state['status'],years=state.get('years',[]),tables=len(state.get('tables',[])),rows=sum(len(t['rows']) for t in state.get('tables',[])),error=state.get('error'))))
-    return 0 if state['status']=='ok' else 1
+    print(json.dumps({k:{'status':v['status'],'rows':len(v.get('rows',[])),'files':len(v.get('files',[])),'resources':len(v.get('resources',[])),'error':v.get('error')} for k,v in other.items()}))
+    # The official XML index has a separate, explicitly non-equivalent official Git inventory fallback.
+    # Its loss remains visible; a working mirror must not hide other source failures.
+    required_ok=state['status']=='ok' and all(v['status']=='ok' for k,v in other.items() if k!='law_index')
+    print(json.dumps({'required_ok':required_ok,'optional_law_index_status':other['law_index']['status']}))
+    return 0 if required_ok else 1
 if __name__=='__main__': sys.exit(main())

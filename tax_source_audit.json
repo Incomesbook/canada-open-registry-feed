@@ -1,0 +1,985 @@
+{
+  "schema": 1,
+  "checked": "2026-12-11T14:58:12.043125+00:00",
+  "scope": "candidate accessibility only; no API/free-tier/licence inference from HTTP status",
+  "source_count": 117,
+  "host_count": 60,
+  "counts": {
+    "reachable": 95,
+    "redirect": 6,
+    "robots_unverified": 11,
+    "http_error": 3,
+    "robots_denied": 1,
+    "unverified": 1
+  },
+  "results": [
+    {
+      "id": "src-001",
+      "url": "https://www.taxtips.ca/marginal-tax-rates-in-canada.htm",
+      "checked": "2026-12-11T14:57:59.061542+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-002",
+      "url": "https://www.taxtips.ca/smallbusiness/corporatetax/corporate-tax-rates-2026.htm",
+      "checked": "2026-12-11T14:57:59.416389+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-003",
+      "url": "https://www.taxtips.ca/calculators/canadian-tax/canadian-tax-calculator.htm",
+      "checked": "2026-12-11T14:57:59.762242+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-004",
+      "url": "https://www.taxtips.ca/calculators/invest/investment-income-tax-calculator.htm",
+      "checked": "2026-12-11T14:58:00.101317+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-005",
+      "url": "https://www.taxtips.ca/taxrates/tax-comparisons.htm",
+      "checked": "2026-12-11T14:58:00.470674+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-006",
+      "url": "https://www.ey.com/en_ca/services/tax/tax-calculators",
+      "checked": "2026-12-11T14:57:58.942833+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-007",
+      "url": "https://www.fidelity.ca/en/insights/articles/canadian-income-tax-brackets/",
+      "checked": "2026-12-11T14:57:58.941643+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-008",
+      "url": "https://www.fidelity.ca/en/taxcalculator/",
+      "checked": "2026-12-11T14:57:59.344775+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-009",
+      "url": "https://apps.cra-arc.gc.ca/ebci/nrtc/beta/ng/entry",
+      "checked": "2026-12-11T14:57:58.946496+00:00",
+      "method": "robots_then_head",
+      "status": "redirect",
+      "http": 302
+    },
+    {
+      "id": "src-010",
+      "url": "https://apps.cra-arc.gc.ca/ebci/rhpd/prot/welcome.action?request_locale=en_CA",
+      "checked": "2026-12-11T14:57:59.235319+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-011",
+      "url": "https://www.creditfinanceplus.com/calculators/",
+      "checked": "2026-12-11T14:57:58.975689+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-012",
+      "url": "https://dividendearner.com/dividend-income-tax/",
+      "checked": "2026-12-11T14:57:59.046618+00:00",
+      "method": "robots_then_head",
+      "status": "redirect",
+      "http": 301
+    },
+    {
+      "id": "src-013",
+      "url": "https://www.genymoney.ca/the-guide-on-tax-efficient-investing-in-canada/",
+      "checked": "2026-12-11T14:57:59.471207+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "HTTP 301"
+    },
+    {
+      "id": "src-014",
+      "url": "https://www.legalline.ca/legal-answers/capital-gains-and-losses-and-capital-gains-exemptions/",
+      "checked": "2026-12-11T14:57:58.915833+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-015",
+      "url": "https://www.personaltaxadvisors.ca/self-employed-people-can-benefit-from-special-tax-deductions/",
+      "checked": "2026-12-11T14:57:58.975961+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-016",
+      "url": "https://www.taxtips.ca/taxrates/canada.htm",
+      "checked": "2026-12-11T14:58:00.824053+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-017",
+      "url": "https://www.taxtips.ca/taxrates/ab.htm",
+      "checked": "2026-12-11T14:58:01.167385+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-018",
+      "url": "https://www.taxtips.ca/taxrates/bc.htm",
+      "checked": "2026-12-11T14:58:01.515496+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-019",
+      "url": "https://www.taxtips.ca/taxrates/mb.htm",
+      "checked": "2026-12-11T14:58:01.849938+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-020",
+      "url": "https://www.taxtips.ca/taxrates/nb.htm",
+      "checked": "2026-12-11T14:58:02.195659+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-021",
+      "url": "https://www.taxtips.ca/taxrates/nl.htm",
+      "checked": "2026-12-11T14:58:02.534881+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-022",
+      "url": "https://www.taxtips.ca/taxrates/ns.htm",
+      "checked": "2026-12-11T14:58:02.899503+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-023",
+      "url": "https://www.taxtips.ca/taxrates/on.htm",
+      "checked": "2026-12-11T14:58:03.258557+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-024",
+      "url": "https://www.taxtips.ca/taxrates/pe.htm",
+      "checked": "2026-12-11T14:58:03.613375+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-025",
+      "url": "https://www.taxtips.ca/taxrates/qc.htm",
+      "checked": "2026-12-11T14:58:03.967874+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-026",
+      "url": "https://www.taxtips.ca/taxrates/sk.htm",
+      "checked": "2026-12-11T14:58:04.423936+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-027",
+      "url": "https://www.taxtips.ca/taxrates/nt.htm",
+      "checked": "2026-12-11T14:58:04.766669+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-028",
+      "url": "https://www.taxtips.ca/taxrates/nu.htm",
+      "checked": "2026-12-11T14:58:05.111242+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-029",
+      "url": "https://www.taxtips.ca/taxrates/yt.htm",
+      "checked": "2026-12-11T14:58:05.490186+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-030",
+      "url": "https://kpmg.com/ca/en/services/tax/tax-facts.html",
+      "checked": "2026-12-11T14:57:59.067163+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-031",
+      "url": "https://kpmg.com/ca/en/services/tax/tax-facts/canadian-personal-tax-tables.html",
+      "checked": "2026-12-11T14:57:59.487077+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-032",
+      "url": "https://kpmg.com/ca/en/services/tax/tax-facts/canadian-corporate-tax-tables.html",
+      "checked": "2026-12-11T14:57:59.881580+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-034",
+      "url": "https://www.pwc.com/ca/en/services/tax/publications/guides-and-books/facts-figures.html",
+      "checked": "2026-12-11T14:57:59.336065+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "HTTP 403"
+    },
+    {
+      "id": "src-035",
+      "url": "https://taxsummaries.pwc.com/canada/individual/taxes-on-personal-income",
+      "checked": "2026-12-11T14:57:59.486870+00:00",
+      "method": "robots_then_head",
+      "status": "redirect",
+      "http": 302
+    },
+    {
+      "id": "src-036",
+      "url": "https://taxsummaries.pwc.com/canada/corporate/taxes-on-corporate-income",
+      "checked": "2026-12-11T14:57:59.768238+00:00",
+      "method": "robots_then_head",
+      "status": "redirect",
+      "http": 302
+    },
+    {
+      "id": "src-037",
+      "url": "https://taxsummaries.pwc.com/canada/corporate/other-taxes",
+      "checked": "2026-12-11T14:58:00.029234+00:00",
+      "method": "robots_then_head",
+      "status": "redirect",
+      "http": 302
+    },
+    {
+      "id": "src-038",
+      "url": "https://www.bdo.ca/insights/tax-facts",
+      "checked": "2026-12-11T14:57:59.414230+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "HTTP 403"
+    },
+    {
+      "id": "src-039",
+      "url": "https://www.bdo.ca/insights/top-marginal-tax-rates",
+      "checked": "2026-12-11T14:57:59.414254+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "HTTP 403"
+    },
+    {
+      "id": "src-040",
+      "url": "https://financesofthenation.ca/statutory-tax-rates/",
+      "checked": "2026-12-11T14:57:59.741945+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-041",
+      "url": "https://financesofthenation.ca/pages/fon-data.html",
+      "checked": "2026-12-11T14:58:00.254389+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-042",
+      "url": "https://financesofthenation.ca/tools/fon-tax-rates-explorer.html",
+      "checked": "2026-12-11T14:58:00.668507+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-043",
+      "url": "https://www.rcgt.com/en/tax-planning-guide/tables/4-corporate-taxation-and-u-s-federal-tax-rates/investment-income/",
+      "checked": "2026-12-11T14:58:00.016115+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-044",
+      "url": "https://taxworkbooks.ca/resources/corporate-tax-rates",
+      "checked": "2026-12-11T14:57:59.672584+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-045",
+      "url": "https://taxoptima.ca/tax-rates",
+      "checked": "2026-12-11T14:57:59.706857+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-046",
+      "url": "https://www.richter.ca/our-insights/2026-ontario-income-tax-tables/",
+      "checked": "2026-12-11T14:57:59.776637+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-047",
+      "url": "https://www.richter.ca/our-insights/2026-quebec-income-tax-table/",
+      "checked": "2026-12-11T14:58:00.337384+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-048",
+      "url": "https://canadianoptimizer.com/2027-combined-marginal-tax-rates/",
+      "checked": "2026-12-11T14:58:00.249556+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-049",
+      "url": "https://canadataxplanner.com/tax-brackets-2027",
+      "checked": "2026-12-11T14:58:00.466160+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-050",
+      "url": "https://canada-payroll.ca/payroll-rates-2027/",
+      "checked": "2026-12-11T14:58:00.458276+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-051",
+      "url": "https://www.wealthsimple.com/en-ca/tool/tax-calculator",
+      "checked": "2026-12-11T14:58:00.445361+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-052",
+      "url": "https://turbotax.intuit.ca/tax-resources/canada-income-tax-calculator",
+      "checked": "2026-12-11T14:58:00.643889+00:00",
+      "method": "robots_then_head",
+      "status": "http_error",
+      "http": 503
+    },
+    {
+      "id": "src-053",
+      "url": "https://taxcalccanada.com/",
+      "checked": "2026-12-11T14:58:01.732809+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-054",
+      "url": "https://canadataxcalculator.ca/",
+      "checked": "2026-12-11T14:58:00.985507+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-055",
+      "url": "https://canadataxcalculator.ca/self-employed-tax-calculator/",
+      "checked": "2026-12-11T14:58:01.349595+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-056",
+      "url": "https://taxcalculatorcanada.ca/compare",
+      "checked": "2026-12-11T14:58:00.855349+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-057",
+      "url": "https://freelancertax.ca/self-employed-tax-calculator/",
+      "checked": "2026-12-11T14:58:00.979187+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-058",
+      "url": "https://www.settlecanada.ca/calculators/self-employed-tax/",
+      "checked": "2026-12-11T14:58:01.131406+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-059",
+      "url": "https://mktiq.ca/calculators/self-employment-tax/",
+      "checked": "2026-12-11T14:58:01.465813+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-060",
+      "url": "https://mktiq.ca/calculators/corporate-tax/",
+      "checked": "2026-12-11T14:58:02.045328+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-061",
+      "url": "https://biller.ca/tools/self-employed-tax-calculator-canada",
+      "checked": "2026-12-11T14:58:01.300861+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-062",
+      "url": "https://netpaywise.com/ca/self-employed-tax-calculator/",
+      "checked": "2026-12-11T14:58:01.226232+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-063",
+      "url": "https://www.yourtaxdollar.ca/self-employment-tax-calculator/",
+      "checked": "2026-12-11T14:58:01.533617+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-064",
+      "url": "https://finvo.ca/tools/self-employed-tax-calculator",
+      "checked": "2026-12-11T14:58:01.410718+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-065",
+      "url": "https://tledgers.ca/payroll-tax-calculator-canada/",
+      "checked": "2026-12-11T14:58:02.112782+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-066",
+      "url": "https://calcbloc.com/data",
+      "checked": "2026-12-11T14:58:02.092947+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-067",
+      "url": "https://calcbloc.com/developers",
+      "checked": "2026-12-11T14:58:02.692108+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-068",
+      "url": "https://github.com/itmarkerz/calcbloc-data",
+      "checked": "2026-12-11T14:58:01.516567+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "CC-BY-4.0",
+      "pushed_at": "2026-11-27T16:33:45Z",
+      "archived": false
+    },
+    {
+      "id": "src-069",
+      "url": "https://github.com/itmarkerz/calcbloc-mcp",
+      "checked": "2026-12-11T14:58:01.840344+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "NOASSERTION",
+      "pushed_at": "2026-12-11T05:17:22Z",
+      "archived": false
+    },
+    {
+      "id": "src-070",
+      "url": "https://github.com/PolicyEngine/policyengine-canada",
+      "checked": "2026-12-11T14:58:02.149424+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "AGPL-3.0",
+      "pushed_at": "2026-11-30T17:20:00Z",
+      "archived": false
+    },
+    {
+      "id": "src-071",
+      "url": "https://github.com/asterling/T4127-Engine",
+      "checked": "2026-12-11T14:58:02.430412+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "NOASSERTION",
+      "pushed_at": "2026-05-14T22:01:49Z",
+      "archived": false
+    },
+    {
+      "id": "src-072",
+      "url": "https://canpayinsights.ca/data",
+      "checked": "2026-12-11T14:58:02.376365+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-073",
+      "url": "https://github.com/Hellotravisss/CanPay-Insights",
+      "checked": "2026-12-11T14:58:02.755931+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": null,
+      "pushed_at": "2026-12-10T16:17:21Z",
+      "archived": false
+    },
+    {
+      "id": "src-074",
+      "url": "https://salestaxapi.ca/",
+      "checked": "2026-12-11T14:58:02.055185+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-075",
+      "url": "https://github.com/jpmurray/canada-sale-tax-api",
+      "checked": "2026-12-11T14:58:03.053493+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": null,
+      "pushed_at": "2026-04-22T20:54:17Z",
+      "archived": false
+    },
+    {
+      "id": "src-076",
+      "url": "https://github.com/FirstFlush/canatax",
+      "checked": "2026-12-11T14:58:03.328647+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "MIT",
+      "pushed_at": "2025-09-12T04:39:44Z",
+      "archived": false
+    },
+    {
+      "id": "src-077",
+      "url": "https://github.com/rivlosys/canadian-paycheck-tax-engine",
+      "checked": "2026-12-11T14:58:03.625521+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "MIT",
+      "pushed_at": "2026-10-10T07:04:42Z",
+      "archived": false
+    },
+    {
+      "id": "src-078",
+      "url": "https://github.com/compiled-ai-labs/tax-rules-compiler",
+      "checked": "2026-12-11T14:58:03.924057+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "Apache-2.0",
+      "pushed_at": "2026-07-27T06:28:19Z",
+      "archived": false
+    },
+    {
+      "id": "src-079",
+      "url": "https://takehome.gautamkhosla.com/",
+      "checked": "2026-12-11T14:58:02.109484+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-080",
+      "url": "https://github.com/justicecanada/laws-lois-xml",
+      "checked": "2026-12-11T14:58:04.192574+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": "NOASSERTION",
+      "pushed_at": "2026-11-16T15:22:19Z",
+      "archived": false
+    },
+    {
+      "id": "src-081",
+      "url": "https://github.com/canlii/API_documentation",
+      "checked": "2026-12-11T14:58:04.475540+00:00",
+      "method": "public_repository_metadata",
+      "status": "reachable",
+      "http": 200,
+      "license_spdx": null,
+      "pushed_at": "2019-09-20T14:08:15Z",
+      "archived": false
+    },
+    {
+      "id": "src-082",
+      "url": "https://taxatlas.io/data",
+      "checked": "2026-12-11T14:58:02.458693+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-083",
+      "url": "https://www.statcan.gc.ca/en/microsimulation/spsdm/overview",
+      "checked": "2026-12-11T14:58:02.424065+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-084",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/all-years.html",
+      "checked": "2026-12-11T14:58:08.426889+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "TimeoutError"
+    },
+    {
+      "id": "src-085",
+      "url": "https://www.alberta.ca/personal-income-tax",
+      "checked": "2026-12-11T14:58:02.570635+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-086",
+      "url": "https://www.alberta.ca/corporate-income-tax",
+      "checked": "2026-12-11T14:58:05.765270+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-087",
+      "url": "https://www.bcbudget.gov.bc.ca/2026/highlights/",
+      "checked": "2026-12-11T14:58:03.280297+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-088",
+      "url": "https://www.bclaws.gov.bc.ca/",
+      "checked": "2026-12-11T14:58:04.353802+00:00",
+      "method": "robots_then_head",
+      "status": "robots_denied"
+    },
+    {
+      "id": "src-089",
+      "url": "https://www.gov.mb.ca/finance/personal/ptaxes.html",
+      "checked": "2026-12-11T14:58:02.929014+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-090",
+      "url": "https://www.gov.mb.ca/finance/business/print%2Cctaxes.html",
+      "checked": "2026-12-11T14:58:03.200851+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-091",
+      "url": "https://www2.gnb.ca/content/gnb/en/departments/finance/taxes/personal.html",
+      "checked": "2026-12-11T14:58:03.297019+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-092",
+      "url": "https://www2.gnb.ca/content/gnb/en/departments/finance/taxes/corporate.html",
+      "checked": "2026-12-11T14:58:03.682632+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-093",
+      "url": "https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/",
+      "checked": "2026-12-11T14:58:03.348776+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-094",
+      "url": "https://www.gov.nl.ca/fin/tax-programs-incentives/business/corporateincometax/",
+      "checked": "2026-12-11T14:58:04.276312+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-095",
+      "url": "https://www.novascotia.ca/personal-income-tax-rates-and-indexation",
+      "checked": "2026-12-11T14:58:03.442772+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-096",
+      "url": "https://www.novascotia.ca/corporate-income-tax-rates",
+      "checked": "2026-12-11T14:58:03.700200+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-097",
+      "url": "https://data.ontario.ca/dataset/personal-income-tax-rates-and-credits",
+      "checked": "2026-12-11T14:58:03.598534+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-098",
+      "url": "https://www.ontario.ca/document/corporations-tax/corporate-income-tax",
+      "checked": "2026-12-11T14:58:04.099188+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-099",
+      "url": "https://www.princeedwardisland.ca/en/information/finance-and-affordability/provincial-personal-income-tax",
+      "checked": "2026-12-11T14:58:04.401823+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-100",
+      "url": "https://www.princeedwardisland.ca/en/information/finance/provincial-corporate-income-taxes",
+      "checked": "2026-12-11T14:58:05.967594+00:00",
+      "method": "robots_then_head",
+      "status": "redirect",
+      "http": 302
+    },
+    {
+      "id": "src-101",
+      "url": "https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/",
+      "checked": "2026-12-11T14:58:04.606595+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-102",
+      "url": "https://www.revenuquebec.ca/fr/entreprises/impots/impot-des-societes/",
+      "checked": "2026-12-11T14:58:05.045184+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-103",
+      "url": "https://www.saskatchewan.ca/residents/taxes-and-investments/personal-income-tax/personal-income-tax-structure",
+      "checked": "2026-12-11T14:58:04.520148+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-104",
+      "url": "https://www.saskatchewan.ca/Business/Taxes-Licensing-and-Reporting/Provincial-Taxes-Policies-and-Bulletins/Corporation-Income-Tax",
+      "checked": "2026-12-11T14:58:04.847613+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-105",
+      "url": "https://www.fin.gov.nt.ca/en/services/licences-taxes-and-fees/personal-income-tax",
+      "checked": "2026-12-11T14:58:04.654575+00:00",
+      "method": "robots_then_head",
+      "status": "unverified",
+      "error": "TimeoutError"
+    },
+    {
+      "id": "src-106",
+      "url": "https://www.fin.gov.nt.ca/en/services/licences-taxes-et-droits/corporate-income-tax",
+      "checked": "2026-12-11T14:58:10.961757+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-107",
+      "url": "https://www.gov.nu.ca/en/taxation-and-insurance/income-tax",
+      "checked": "2026-12-11T14:58:04.605087+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-108",
+      "url": "https://www.gov.nu.ca/en/september-2026-nunavut-tax-rate-sheet-en",
+      "checked": "2026-12-11T14:58:05.432543+00:00",
+      "method": "robots_then_head",
+      "status": "http_error",
+      "http": 403
+    },
+    {
+      "id": "src-109",
+      "url": "https://yukon.ca/yukon-income-tax",
+      "checked": "2026-12-11T14:58:04.876326+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "HTTP 403"
+    },
+    {
+      "id": "src-110",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan.html",
+      "checked": "2026-12-11T14:58:08.426927+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "TimeoutError"
+    },
+    {
+      "id": "src-111",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas.html",
+      "checked": "2026-12-11T14:58:08.426935+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "TimeoutError"
+    },
+    {
+      "id": "src-112",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html",
+      "checked": "2026-12-11T14:58:08.426944+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "TimeoutError"
+    },
+    {
+      "id": "src-113",
+      "url": "https://open.canada.ca/data/en/dataset/5584a2cf-12af-4b2d-aff5-418410cf5375",
+      "checked": "2026-12-11T14:58:05.001554+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-114",
+      "url": "https://open.canada.ca/data/dataset/ff56de85-f8b9-4719-8dff-ecf362adf0af",
+      "checked": "2026-12-11T14:58:05.437564+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-115",
+      "url": "https://taxinterpretations.com/",
+      "checked": "2026-12-11T14:58:05.339201+00:00",
+      "method": "robots_then_head",
+      "status": "reachable",
+      "http": 200
+    },
+    {
+      "id": "src-116",
+      "url": "https://support.drtax.ca/dtmax/",
+      "checked": "2026-12-11T14:58:05.509626+00:00",
+      "method": "robots_then_head",
+      "status": "http_error",
+      "http": 403
+    },
+    {
+      "id": "src-117",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/types-trusts.html",
+      "checked": "2026-12-11T14:58:08.426951+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "TimeoutError"
+    },
+    {
+      "id": "src-118",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html",
+      "checked": "2026-12-11T14:58:08.426960+00:00",
+      "method": "robots_then_head",
+      "status": "robots_unverified",
+      "error": "TimeoutError"
+    }
+  ]
+}

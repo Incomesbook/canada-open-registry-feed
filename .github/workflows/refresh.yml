@@ -4,7 +4,7 @@ on:
     - cron: '17 */6 * * *'
   workflow_dispatch:
   push:
-    paths: ['refresh.py', 'tax_refresh.py', 'tax_sources.json', '.github/workflows/refresh.yml']
+    paths: ['refresh.py', 'tax_refresh.py', 'tax_open_sources.py', 'tax_sources.json', '.github/workflows/refresh.yml']
 permissions:
   contents: write
 concurrency:

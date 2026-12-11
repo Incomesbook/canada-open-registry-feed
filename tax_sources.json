@@ -812,10 +812,11 @@
       "name": "Justice Canada XML",
       "url": "https://github.com/justicecanada/laws-lois-xml",
       "role": "machine_readable_candidate",
-      "status": "repo_metadata_verified",
-      "auto_data": false,
+      "status": "enabled",
+      "auto_data": true,
       "api_status": "unverified",
-      "redistribution": "NOASSERTION in GitHub metadata; verify official reproduction terms"
+      "redistribution": "OGL-Canada; actual LICENSE.md verified",
+      "note": "Full federal consolidated XML file inventory, with immutable Git blob SHA; not interpretation of tax rules."
     },
     {
       "id": "src-081",
@@ -875,7 +876,11 @@
       "status": "candidate",
       "auto_data": false,
       "api_status": "unverified",
-      "redistribution": "unverified"
+      "redistribution": "unverified",
+      "local_adapter_keys": [
+        "AB-CORP-EXEMPT"
+      ],
+      "local_auto": true
     },
     {
       "id": "src-087",
@@ -1025,7 +1030,11 @@
       "status": "candidate",
       "auto_data": false,
       "api_status": "unverified",
-      "redistribution": "unverified"
+      "redistribution": "unverified",
+      "local_adapter_keys": [
+        "QC-TAX-BRACKETS"
+      ],
+      "local_auto": true
     },
     {
       "id": "src-102",
@@ -1135,7 +1144,12 @@
       "status": "candidate",
       "auto_data": false,
       "api_status": "unverified",
-      "redistribution": "unverified"
+      "redistribution": "unverified",
+      "local_adapter_keys": [
+        "CRA-CORP-RATES",
+        "CRA-CORP-REGIONAL"
+      ],
+      "local_auto": true
     },
     {
       "id": "src-113",
@@ -1185,7 +1199,12 @@
       "status": "candidate",
       "auto_data": false,
       "api_status": "unverified",
-      "redistribution": "unverified"
+      "redistribution": "unverified",
+      "local_adapter_keys": [
+        "CRA-TRUST-TYPES",
+        "CRA-TRUST-CATALOGUE"
+      ],
+      "local_auto": true
     },
     {
       "id": "src-118",
@@ -1195,7 +1214,12 @@
       "status": "candidate",
       "auto_data": false,
       "api_status": "unverified",
-      "redistribution": "unverified"
+      "redistribution": "unverified",
+      "local_adapter_keys": [
+        "CRA-SPECIAL-TRUST-RULES",
+        "CRA-TRUST-RATE"
+      ],
+      "local_auto": true
     },
     {
       "name": "CalcBloc Canadian CSV 2026",
@@ -1209,6 +1233,602 @@
       "license_url": "https://github.com/itmarkerz/calcbloc-data",
       "attribution": "Data by CalcBloc (https://calcbloc.com), CC BY 4.0",
       "note": "Automatic adapter discovers all upstream tax years and regional CSVs at a single immutable commit; source snapshot only, not production tax approval."
+    },
+    {
+      "id": "local-cra-tax-brackets",
+      "name": "CRA-TAX-BRACKETS",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-TAX-BRACKETS"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-qet-form",
+      "name": "QC-QET-FORM",
+      "url": "https://www.revenuquebec.ca/fr/services-en-ligne/formulaires-et-publications/details-courant/tp-1129-53/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-QET-FORM"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-settlement-rule",
+      "name": "QC-SETTLEMENT-RULE",
+      "url": "https://www.revenuquebec.ca/fr/services-en-ligne/formulaires-et-publications/tp-646-g/guide-de-la-declaration-de-revenus-des-fiducies/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-SETTLEMENT-RULE",
+        "QC-TRUST-RULES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-public-exempt",
+      "name": "QC-PUBLIC-EXEMPT",
+      "url": "https://www.revenuquebec.ca/fr/services-en-ligne/formulaires-et-publications/rlz-1-s-g/guide-du-sommaire-1-sommaire-des-retenues-et-des-cotisations-de-lemployeur/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-PUBLIC-EXEMPT"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-pe-section149",
+      "name": "PE-SECTION149",
+      "url": "https://www.princeedwardisland.ca/sites/default/files/0432/I-01-Income%20Tax%20Act.pdf",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "PE-SECTION149"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-ns-section149",
+      "name": "NS-SECTION149",
+      "url": "https://nslegislature.ca/sites/default/files/legc/statutes/income%20tax.pdf",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "NS-SECTION149"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-ab-qet-guide",
+      "name": "AB-QET-GUIDE",
+      "url": "https://open.alberta.ca/dataset/be78c527-37e7-41bf-a31e-b10ac44939f8/resource/efa63ce4-2417-402d-9026-fc282643ec00/download/tbf-information-circular-ct-1r3-2025-09.pdf",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "AB-QET-GUIDE"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-nl-section149",
+      "name": "NL-SECTION149",
+      "url": "https://www.assembly.nl.ca/legislation/sr/statutes/i01-1.htm",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "NL-SECTION149"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-nb-section149",
+      "name": "NB-SECTION149",
+      "url": "https://laws.gnb.ca/en/document/cs/N-6.001",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "NB-SECTION149"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-qet-regional",
+      "name": "CRA-QET-REGIONAL",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3m/t3m-26e.pdf",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-QET-REGIONAL"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-publications",
+      "name": "QC-PUBLICATIONS",
+      "url": "https://www.quebec.ca/gouvernement/ministeres-organismes/finances/publications",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-PUBLICATIONS"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-charity-exempt",
+      "name": "CRA-CHARITY-EXEMPT",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4117/income-tax-guide-non-profit-organization-information-return.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-CHARITY-EXEMPT"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-fin-public-exempt",
+      "name": "FIN-PUBLIC-EXEMPT",
+      "url": "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-6.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "FIN-PUBLIC-EXEMPT"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-corp-exempt",
+      "name": "CRA-CORP-EXEMPT",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-8-page-9-t2-return.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-CORP-EXEMPT"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-npo-exempt",
+      "name": "QC-NPO-EXEMPT",
+      "url": "https://www.revenuquebec.ca/en/businesses/income-tax/taxation-of-non-profit-organizations/exemption-from-income-tax/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-NPO-EXEMPT"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-charity-exempt",
+      "name": "QC-CHARITY-EXEMPT",
+      "url": "https://www.revenuquebec.ca/en/businesses/income-tax/registered-charities-and-other-donees/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-CHARITY-EXEMPT"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-rca-tax",
+      "name": "CRA-RCA-TAX",
+      "url": "https://www.canada.ca/en/services/taxes/income-tax/trust-income-tax/retirement-compensation-arrangements-guide.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-RCA-TAX"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-qet-tax",
+      "name": "CRA-QET-TAX",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-7-page-8-t2-return.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-QET-TAX"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-ath-tax",
+      "name": "CRA-ATH-TAX",
+      "url": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/budget-2014-road-balance-creating-jobs-opportunities/budget-2014-amateur-athlete-trust.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-ATH-TAX"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-sift-rates",
+      "name": "CRA-SIFT-RATES",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/specified-investment-flow-through-sift-trust-income-distribution-tax/provincial-territorial-sift-tax-component.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-SIFT-RATES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-ab-corp-rates",
+      "name": "AB-CORP-RATES",
+      "url": "https://www.alberta.ca/about-tax-levy-rates-prescribed-interest-rates",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "AB-CORP-RATES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-corp-rates",
+      "name": "QC-CORP-RATES",
+      "url": "https://www.revenuquebec.ca/en/press-room/tax-news/details/2026-05-04/increase-in-the-small-business-deduction-rate/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-CORP-RATES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-nl-corp-schedule",
+      "name": "NL-CORP-SCHEDULE",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/newfoundland-labrador-provincial-corporation-tax.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "NL-CORP-SCHEDULE"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-business-limit",
+      "name": "CRA-BUSINESS-LIMIT",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-4-page-4-t2-return.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-BUSINESS-LIMIT"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-on-legal-fees",
+      "name": "ON-LEGAL-FEES",
+      "url": "https://www.ontario.ca/page/cost-time-required-to-register-change-search-for-business-name-corporation-not-for-profit",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "ON-LEGAL-FEES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-cra-div-rates",
+      "name": "CRA-DIV-RATES",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/financial-slips-summaries/return-investment-income-t5/unclaimed-amounts-dividends-interest.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "CRA-DIV-RATES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-on-div-rates",
+      "name": "ON-DIV-RATES",
+      "url": "https://www.ontario.ca/page/ontario-dividend-tax-credit",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "ON-DIV-RATES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-ab",
+      "name": "LEGAL-GUIDE-AB",
+      "url": "https://www.alberta.ca/incorporate-business-organization",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-AB"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-bc",
+      "name": "LEGAL-GUIDE-BC",
+      "url": "https://www.corporateonline.gov.bc.ca/WebHelp/faq.htm",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-BC"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-nb",
+      "name": "LEGAL-GUIDE-NB",
+      "url": "https://www2.snb.ca/content/snb/en/sites/corporate-registry.html",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-NB"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-nl",
+      "name": "LEGAL-GUIDE-NL",
+      "url": "https://www.gov.nl.ca/gs/registries/companies/corp-about/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-NL"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-ns",
+      "name": "LEGAL-GUIDE-NS",
+      "url": "https://www.novascotia.ca/register-business-or-non-profit-registry-joint-stock-companies-step-step",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-NS"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-on",
+      "name": "LEGAL-GUIDE-ON",
+      "url": "https://www.ontario.ca/page/ontario-business-registry-all-services",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-ON"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-qc",
+      "name": "LEGAL-GUIDE-QC",
+      "url": "https://www.quebec.ca/en/businesses-and-self-employed-workers/start-entreprise/legal-forms",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-QC"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-legal-guide-sk",
+      "name": "LEGAL-GUIDE-SK",
+      "url": "https://www.saskregistries.ca/corporateregistry/registeringabusiness/chooseabusinesstype",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "LEGAL-GUIDE-SK"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-ised-nuans-types",
+      "name": "ISED-NUANS-TYPES",
+      "url": "https://ised-isde.canada.ca/site/nuans-corporate-name-trademark-reports/en/report-codes",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "ISED-NUANS-TYPES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "local-qc-employer-changes",
+      "name": "QC-EMPLOYER-CHANGES",
+      "url": "https://www.revenuquebec.ca/fr/entreprises/retenues-a-la-source-et-cotisations-de-lemployeur/employeur-principaux-changements-2027/",
+      "role": "official_reference",
+      "status": "existing_local_adapter",
+      "auto_data": false,
+      "api_status": "existing Account Cost API parser",
+      "redistribution": "not authorized for cloud data by this manifest",
+      "local_adapter_keys": [
+        "QC-EMPLOYER-CHANGES"
+      ],
+      "local_auto": true
+    },
+    {
+      "id": "official-ckan-gst",
+      "name": "Official CKAN GST/HST dataset",
+      "url": "https://open.canada.ca/data/api/3/action/package_show?id=5584a2cf-12af-4b2d-aff5-418410cf5375",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key source",
+      "redistribution": "ca-ogl-lgo",
+      "note": "metadata + historical CSV"
+    },
+    {
+      "id": "official-ckan-ontario",
+      "name": "Official CKAN Ontario tax dataset",
+      "url": "https://open.canada.ca/data/api/3/action/package_show?id=6e252f87-6578-4929-a4f0-21b6fc0bfe4f",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key source",
+      "redistribution": "on-oglo",
+      "note": "metadata + resource discovery, workbook parser not yet activated"
+    },
+    {
+      "id": "official-ckan-laws",
+      "name": "Official CKAN federal laws bulk",
+      "url": "https://open.canada.ca/data/api/3/action/package_show?id=ff56de85-f8b9-4719-8dff-ecf362adf0af",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key source",
+      "redistribution": "ca-ogl-lgo",
+      "note": "metadata"
+    },
+    {
+      "id": "official-ckan-law-index",
+      "name": "Official CKAN federal laws index",
+      "url": "https://open.canada.ca/data/api/3/action/package_show?id=eb0dee21-9123-4d0d-b11d-0763fa1fb403",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key source",
+      "redistribution": "ca-ogl-lgo",
+      "note": "metadata"
+    },
+    {
+      "id": "official-gst-csv",
+      "name": "CRA historical GST/HST CSV",
+      "url": "https://open.canada.ca/data/dataset/5584a2cf-12af-4b2d-aff5-418410cf5375/resource/e8f2d0c6-ca67-43d3-862b-6267603dacf6/download/rate-table.csv",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key source",
+      "redistribution": "OGL-Canada",
+      "note": "historical 2013–2025 CSV"
+    },
+    {
+      "id": "official-law-index-xml",
+      "name": "Justice Canada federal law index",
+      "url": "https://laws-lois.justice.gc.ca/eng/XML/Legis.xml",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key source",
+      "redistribution": "OGL-Canada",
+      "note": "optional live XML; retry only if permitted, GitHub inventory fallback is metadata only"
+    },
+    {
+      "id": "freelancer-data",
+      "name": "FreelancerTax open dataset",
+      "url": "https://github.com/nextlogicofficial/canada-tax-rates",
+      "role": "open_dataset",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "free no-key source",
+      "redistribution": "CC-BY-4.0",
+      "note": "pinned JSON dataset, six files initially"
     }
   ],
   "coverage": {
@@ -1217,6 +1837,11 @@
     "enabled_adapters": 1,
     "verified_initial_tables": 14,
     "verified_initial_rows": 579,
-    "limitations": "Source coverage and access/licence checks are not legal or production tax completeness."
+    "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
+    "existing_local_source_keys": 46,
+    "new_unique_local_links": 37,
+    "total_catalog_links": 162,
+    "original_accessibility_audit": 117,
+    "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
 }
