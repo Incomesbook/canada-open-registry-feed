@@ -119,6 +119,116 @@ def law_repo_inventory(previous,checked,now):
         if len(rows)<10000 or len({r['path'] for r in rows})!=len(rows) or len(rows)<len(previous.get('rows',[]))*.9:raise ValueError('law inventory coverage')
         return dict(source='https://github.com/justicecanada/laws-lois-xml',commit=sha,sha256=digest(raw),rows=rows,license='OGL-Canada',attribution='Department of Justice Canada, Open Government Licence – Canada',scope='complete current English/French XML blob inventory in the four consolidated-law folders; not legal interpretation or provincial law',authority='official open repository')
     return state(previous,now,fetch)
+def ontario_workbooks(previous,meta,checked,now):
+    """Official XLSX content only; no authors, workbook private paths, macros, or external links."""
+    import zipfile,posixpath
+    ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+    relns='{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
+    def xml(z,name):
+        b=z.read(name)
+        if b'<!DOCTYPE' in b.upper() or b'<!ENTITY' in b.upper():raise ValueError('unsafe workbook XML')
+        return ET.fromstring(b)
+    def parse(raw):
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            files=z.infolist()
+            if len(files)>500 or sum(f.file_size for f in files)>12000000 or any(f.file_size>5000000 for f in files):raise ValueError('workbook size limit')
+            names=set(z.namelist())
+            if len(names)!=len(files):raise ValueError('duplicate ZIP members')
+            strings=[''.join(t.text or '' for t in x.findall('.//s:t',ns)) for x in xml(z,'xl/sharedStrings.xml').findall('s:si',ns)] if 'xl/sharedStrings.xml' in names else []
+            styles=xml(z,'xl/styles.xml')
+            custom={x.attrib['numFmtId']:x.attrib['formatCode'] for x in styles.findall('s:numFmts/s:numFmt',ns)}
+            formats=[x.attrib.get('numFmtId','0') for x in styles.findall('s:cellXfs/s:xf',ns)]
+            rels={x.attrib['Id']:x.attrib['Target'] for x in xml(z,'xl/_rels/workbook.xml.rels') if x.attrib.get('TargetMode')!='External' and x.attrib.get('Type','').endswith('/worksheet')}
+            sheets=[];total=0
+            for x in xml(z,'xl/workbook.xml').findall('s:sheets/s:sheet',ns):
+                target=rels[x.attrib[relns+'id']]
+                path=posixpath.normpath('xl/'+target) if not target.startswith('/') else target.lstrip('/')
+                if not re.fullmatch(r'xl/worksheets/sheet[0-9]+\.xml',path):raise ValueError('worksheet path')
+                cells=[]
+                for c in xml(z,path).findall('.//s:sheetData/s:row/s:c',ns):
+                    kind=c.attrib.get('t','n');v=c.findtext('s:v',namespaces=ns);formula=c.findtext('s:f',namespaces=ns)
+                    if kind=='inlineStr':v=''.join(t.text or '' for t in c.findall('.//s:t',ns))
+                    elif kind=='s' and v is not None:v=strings[int(v)]
+                    if v is None and formula is None:continue
+                    addr=c.attrib['r']
+                    if not re.fullmatch(r'[A-Z]{1,3}[1-9][0-9]{0,6}',addr):raise ValueError('cell address')
+                    style=int(c.attrib.get('s','0'));fmt=formats[style]
+                    cells.append({'cell':addr,'type':kind,'value':v,'format_id':fmt,'custom_format':custom.get(fmt),'formula':formula})
+                if not cells or len({c['cell'] for c in cells})!=len(cells):raise ValueError('empty or duplicate worksheet')
+                total+=len(cells);sheets.append({'name':x.attrib['name'],'cells':cells})
+            if not sheets or total<10 or total>20000:raise ValueError('workbook coverage')
+            tables=[]
+            for path in sorted(names):
+                if re.fullmatch(r'xl/tables/table[0-9]+\.xml',path):
+                    x=xml(z,path);tables.append({'name':x.attrib.get('name'),'range':x.attrib.get('ref'),'columns':[c.attrib['name'] for c in x.findall('s:tableColumns/s:tableColumn',ns)]})
+            return {'sheets':sheets,'tables':tables,'nonempty_cells':total}
+    def fetch():
+        if meta.get('status')!='ok' or meta.get('license_id')!='on-oglo':raise ValueError('Ontario metadata not current')
+        resources=[x for x in meta['resources'] if x.get('format','').upper()=='XLSX']
+        if not 2<=len(resources)<=100 or not {x['file'] for x in previous.get('files',[])}.issubset({x['id'] for x in resources}):raise ValueError('Ontario workbook inventory')
+        def one(x):
+            url=x['url'];u=urllib.parse.urlsplit(url)
+            if u.scheme!='https' or u.hostname!='data.ontario.ca' or u.username or u.password or u.query or u.fragment or not u.path.startswith('/dataset/6e252f87-6578-4929-a4f0-21b6fc0bfe4f/resource/') or not u.path.endswith('.xlsx'):raise ValueError('Ontario workbook URL')
+            raw=checked(url);d=parse(raw)
+            return dict(file=x['id'],period=x['name'],source=url,sha256=digest(raw),**d)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:files=list(pool.map(one,resources))
+        return dict(source=meta['source'],license='OGL-Ontario',attribution='Government of Ontario, Open Government Licence – Ontario',files=files,scope='All XLSX resources in the licensed Ontario personal income tax dataset; raw cells and number formats, no executed formulas or inferred applicability',authority='official published tables; not a personal tax calculation')
+    return state(previous,now,fetch)
+LAW_SECTION_SCOPE={
+ 'eng/acts/I-3.3.xml':'income-tax',
+ 'eng/acts/E-15.xml':'excise-and-sales-tax',
+ 'eng/acts/E-5.6.xml':'employment-insurance',
+ 'eng/acts/C-8.xml':'canada-pension-plan',
+ 'eng/acts/C-44.xml':'federal-corporations'
+}
+LIMS='{http://justice.gc.ca/lims}'
+def parse_law_sections(raw,path,expected_sha,commit):
+    # Git blob identity proves we read the exact version in the official inventory.
+    if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=expected_sha:raise ValueError('law blob identity')
+    if b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():raise ValueError('unsafe law XML')
+    root=ET.fromstring(raw)
+    if root.tag not in ('Statute','Regulation') or root.attrib.get('{http://www.w3.org/XML/1998/namespace}lang')!='en':raise ValueError('law XML identity')
+    rows=[];seen=set();parents={child:parent for parent in root.iter() for child in parent}
+    def structural_key(x):
+        pieces=[]
+        while x in parents:
+            p=parents[x];pieces.append(x.tag+'['+str(list(p).index(x))+']');x=p
+        return '/'.join(reversed(pieces))
+    for x in root.iter('Section'):
+        fid=x.attrib.get(LIMS+'fid') or x.attrib.get(LIMS+'id')
+        stable=bool(fid and re.fullmatch(r'[0-9]+',fid))
+        key=path+'#'+(fid if stable else 'structure:'+structural_key(x))
+        if key in seen:raise ValueError('duplicate section identifier')
+        seen.add(key)
+        # Preserve exact structural XML fingerprint and declared dates; no inference of applicability.
+        h=digest(ET.tostring(x,encoding='utf-8'))
+        dates={k:x.attrib.get(LIMS+k) for k in ('inforce-start-date','inforce-end-date','lastAmendedDate','enacted-date')}
+        for v in dates.values():
+            if v:datetime.date.fromisoformat(v)
+        rows.append({'id':key,'identity_type':'official-fid' if stable else 'structural-position-review-only','path':path,'section':x.findtext('Label'),'heading':''.join(x.find('MarginalNote').itertext()) if x.find('MarginalNote') is not None else None,'dates':dates,'in_force_attribute':x.attrib.get('in-force'),'topic':LAW_SECTION_SCOPE.get(path,'unclassified'),'sha256':h,'source':'https://raw.githubusercontent.com/justicecanada/laws-lois-xml/'+commit+'/'+path})
+    if not rows:raise ValueError('no law sections')
+    # The complete document fingerprint also monitors non-section material, schedules and amendments.
+    rows.append({'id':path+'#document','path':path,'section':None,'heading':'Whole document including material outside Section elements','dates':{k:root.attrib.get(LIMS+k) for k in ('pit-date','current-date','lastAmendedDate')},'topic':LAW_SECTION_SCOPE.get(path,'unclassified'),'sha256':digest(raw),'source':'https://raw.githubusercontent.com/justicecanada/laws-lois-xml/'+commit+'/'+path})
+    return rows
+def law_sections(previous,repo,checked,now):
+    def fetch():
+        if repo.get('status')!='ok':raise ValueError('law inventory unavailable')
+        commit=repo['commit']; inventory={x['path']:x for x in repo['rows']}
+        old_docs=previous.get('documents',{});old_rows={}
+        for r in previous.get('rows',[]):old_rows.setdefault(r['path'],[]).append(r)
+        def one(path):
+            row=inventory[path]
+            if old_docs.get(path)==row['sha'] and old_rows.get(path):return path,row['sha'],old_rows[path]
+            if row['size']>24000000:raise ValueError('law document exceeds reviewed size bound')
+            url='https://raw.githubusercontent.com/justicecanada/laws-lois-xml/'+commit+'/'+path
+            raw=checked(url,24000000)
+            if len(raw)!=row['size']:raise ValueError('law size changed')
+            return path,row['sha'],parse_law_sections(raw,path,row['sha'],commit)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(one,sorted(LAW_SECTION_SCOPE)))
+        rows=[r for _,_,rr in results for r in rr]
+        if len({r['id'] for r in rows})!=len(rows):raise ValueError('section coverage')
+        return dict(source='https://github.com/justicecanada/laws-lois-xml',commit=commit,documents={p:h for p,h,_ in results},rows=rows,sha256=digest(json.dumps({r['id']:r['sha256'] for r in rows},sort_keys=True).encode()),license='OGL-Canada',attribution='Department of Justice Canada; derived section index, not official reproduction',scope='Five selected federal Acts, all Section elements plus complete-document hashes; no automatic legal interpretation or eligibility',authority='official XML structural evidence')
+    return state(previous,now,fetch)
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -127,6 +237,9 @@ def refresh(previous,checked,robots,now,ua):
         mirror=pool.submit(law_repo_inventory,old.get('law_repo',{}),checked,now)
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
+        workbooks=pool.submit(ontario_workbooks,old.get('ontario_workbooks',{}),results['ontario_personal_tax'],checked,now)
         laws=pool.submit(legis_index,old.get('law_index',{}),results['federal_laws_index'],checked,now)
-        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=mirror.result())
+        repo=mirror.result()
+        sections=pool.submit(law_sections,old.get('law_sections',{}),repo,checked,now)
+        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result())
     return results

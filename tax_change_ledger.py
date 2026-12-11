@@ -11,10 +11,46 @@ def inventory(snapshot):
         if v.get('status')!='ok':continue
         if k=='law_repo':out[k]={r['path']:r['sha'] for r in v['rows']}
         elif k=='law_index':out[k]={r['kind']+'/'+r['id']+'/'+r['language']:digest({a:b for a,b in r.items() if a!='current_to'}) for r in v['rows']}
-        elif k=='freelancer':out[k]={r['file']:r['sha256'] for r in v['files']}
+        elif 'files' in v:out[k]={r['file']:r['sha256'] for r in v['files']}
         elif 'resources' in v:out[k]={r['id']:digest(r) for r in v['resources']}
+        elif k=='law_sections':out[k]={r['id']:r['sha256'] for r in v['rows']}
         elif 'rows' in v:out[k]={'dataset':v['sha256']}
     return out
+def records(snapshot,source):
+    if source=='calcbloc':return {str(t['year'])+'/'+t['region']:t for t in snapshot.get('calcbloc',{}).get('tables',[])}
+    v=snapshot.get('open_sources',{}).get(source,{})
+    if source=='law_repo':return {r['path']:r for r in v.get('rows',[])}
+    if source=='law_index':return {r['kind']+'/'+r['id']+'/'+r['language']:r for r in v.get('rows',[])}
+    if source=='law_sections':return {r['id']:r for r in v.get('rows',[])}
+    if 'files' in v:return {r['file']:r for r in v['files']}
+    if 'resources' in v:return {r['id']:r for r in v['resources']}
+    if 'rows' in v:return {'dataset':v}
+    return {}
+def version(snapshot,source):
+    v=snapshot.get('calcbloc',{}) if source=='calcbloc' else snapshot.get('open_sources',{}).get(source,{})
+    return {k:v.get(k) for k in ('commit','checked','source','sha256','metadata_modified') if v.get(k) is not None}
+def compare_records(a,b):
+    from collections import Counter
+    def counts(rr):
+        by={digest(x):x for x in rr};return Counter(digest(x) for x in rr),by
+    ca,aa=counts(a);cb,bb=counts(b)
+    return {'removed':[{'record':aa[k],'count':n} for k,n in sorted((ca-cb).items())],
+            'added':[{'record':bb[k],'count':n} for k,n in sorted((cb-ca).items())]}
+def evidence_delta(source,old,new):
+    a=old or {};b=new or {}
+    if source=='calcbloc':
+        # Complete record-level multiset diff, with source and dates retained.
+        return {'kind':'tax_records','delta':compare_records(a.get('rows',[]),b.get('rows',[]))}
+    if source=='ontario_workbooks':
+        def cells(w):return [{**c,'sheet':s['name']} for s in w.get('sheets',[]) for c in s['cells']]
+        return {'kind':'workbook_cells','delta':compare_records(cells(a),cells(b)),'before_tables':a.get('tables',[]),'after_tables':b.get('tables',[])}
+    if source in ('law_sections','law_repo','law_index'):
+        return {'kind':'legislative_evidence','before_record':old,'after_record':new,'legal_effect':'not_determined'}
+    if source=='freelancer':
+        return {'kind':'source_json','before_data':a.get('data'),'after_data':b.get('data')}
+    if source=='gst_history':
+        return {'kind':'historical_table','delta':compare_records(a.get('rows',[]),b.get('rows',[]))}
+    return {'kind':'resource_metadata','before_record':old,'after_record':new}
 def build(previous,current):
     old=previous.get('change_ledger',{})
     if old and old.get('schema')!=1:raise ValueError('unknown ledger schema')
@@ -30,6 +66,7 @@ def build(previous,current):
             baseline.add(source)
         else:
             prior=before[source]
+            left,right=records(previous,source),records(current,source)
             for key in sorted(set(prior)|set(items)):
                 a,b=prior.get(key),items.get(key)
                 if a==b:continue
@@ -37,7 +74,7 @@ def build(previous,current):
                 # Include previous ledger head to preserve repeated A->B transitions after reversals.
                 ident=digest([item,current['checked']])
                 if ident in pending:continue
-                events.append(dict(item,id=ident,detected=current['checked'],status='review_required',production_eligible=False));pending.add(ident)
+                events.append(dict(item,id=ident,detected=current['checked'],status='review_required',production_eligible=False,version_before=version(previous,source),version_after=version(current,source),evidence=evidence_delta(source,left.get(key),right.get(key))));pending.add(ident)
         merged[source]=items
     all_sources={'calcbloc':current.get('calcbloc',{}),**current.get('open_sources',{})}
     unavailable=sorted(k for k,v in all_sources.items() if v.get('status')!='ok')
@@ -54,5 +91,9 @@ def self_test():
     z=build(c,d);assert len(z['events'])==2
     d['change_ledger']=z
     assert build(d,d)['events']==z['events']
-    print('PASS change, error retention, reversal, idempotence, fail-closed')
+    assert 'evidence' in z['events'][-1]
+    m=build(d,dict(d,checked='e',open_sources={'ontario_workbooks':{'status':'ok','files':[{'file':'x','sha256':'a'}]}}))
+    assert m['summary']['tracked_sources']==2 and m['summary']['pending_changes']==2
+    assert compare_records([{'v':1},{'v':1}],[{'v':1},{'v':2}])['removed'][0]['count']==1
+    print('PASS change, error retention, reversal, idempotence, record delta, new source, fail-closed')
 if __name__=='__main__':self_test()

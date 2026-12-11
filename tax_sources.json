@@ -1771,9 +1771,9 @@
       "role": "open_dataset",
       "status": "enabled",
       "auto_data": true,
-      "api_status": "free no-key source",
+      "api_status": "free no-key CKAN and permitted data.ontario.ca XLSX download",
       "redistribution": "on-oglo",
-      "note": "metadata + resource discovery, workbook parser not yet activated"
+      "note": "Official CKAN catalogue plus all XLSX resources automatically discovered, parsed and retained with cell coordinates, formats and provenance; no formula execution; historical and current periods. CSV alternative representations remain catalogued, not separately activated."
     },
     {
       "id": "official-ckan-laws",
