@@ -4,7 +4,7 @@ on:
     - cron: '17 */6 * * *'
   workflow_dispatch:
   push:
-    paths: ['refresh.py', 'tax_refresh.py', 'tax_open_sources.py', 'tax_change_ledger.py', 'tax_result.py', 'tax_sources.json', '.github/workflows/refresh.yml']
+    paths: ['refresh.py', 'tax_refresh.py', 'tax_open_sources.py', 'tax_change_ledger.py', 'tax_result.py', 'tax_legal_review.py', 'tax_sources.json', '.github/workflows/refresh.yml']
 permissions:
   contents: write
 concurrency:
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Download official FINTRAC open CSV
@@ -33,6 +33,8 @@ jobs:
           python3 refresh.py || rc=$?
           python3 tax_change_ledger.py || exit 1
           python3 tax_refresh.py || rc=1
+          python3 tax_legal_review.py --test || exit 1
+          python3 tax_legal_review.py || rc=1
           python3 tax_result.py --test || exit 1
           python3 tax_result.py || exit 1
           test -s registry.json
@@ -40,6 +42,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add registry.json tax_snapshot.json tax_result.json tax_client.json tax_details
+          if [ -f tax_legal_review.json ]; then git add tax_legal_review.json; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh open registry and tax evidence snapshots'
             git push

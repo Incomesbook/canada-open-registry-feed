@@ -2,3 +2,4 @@
 /tax_result.json text eol=lf
 /tax_client.json text eol=lf
 /tax_details/** text eol=lf
+/tax_legal_review.json text eol=lf

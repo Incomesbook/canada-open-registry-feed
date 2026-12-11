@@ -35,7 +35,24 @@ def atomic_bytes(path,raw):
     with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
         name=f.name;f.write(raw)
     os.replace(name,path)
-def client_files(d):
+def legal_review_manifest(d):
+    path=ROOT/'tax_legal_review.json'
+    if not path.exists():return None,{}
+    import tax_legal_review as review
+    raw=path.read_bytes().replace(b'\r\n',b'\n')
+    if len(raw)>16000000:raise ValueError('review size')
+    r=json.loads(raw);events=d['change_ledger']['events']
+    records={x['event_id']:x for x in r['records']}
+    if r['schema']!=1 or len(records)!=len(r['records']) or set(records)!={x['id'] for x in events}:
+        return None,{}
+    if any(records[e['id']]['event_sha256']!=review.identity(e) or records[e['id']]['production_eligible'] is not False or records[e['id']]['legal_effect']!='not_determined' for e in events):
+        raise ValueError('review identity')
+    summary=r['summary']
+    if summary['events']!=len(events) or summary['legal_interpretation_complete'] is not False or summary['production_eligible'] is not False:
+        raise ValueError('review summary')
+    return {**summary,'checked':r['checked'],'path':'tax_legal_review.json','bytes':len(raw),'sha256':sha(raw)},records
+
+def client_files(d,review=None):
     import re
     parts={};index={};hot={}
     def add(key,rows):
@@ -56,14 +73,16 @@ def client_files(d):
         add(k,rows)
         hot[k]={**{a:b for a,b in v.items() if a not in ('rows','files','resources')},'detail_field':field}
         if field:hot[k][field]=rows if k=='ontario_workbooks' else []
-    add('change_events',d['change_ledger']['events'])
+    add('change_events',[{**e,**({'automated_review':{k:review[e['id']].get(k) for k in ('classification','legal_effect','review_required','production_eligible','parent_event_id','error','removed_text_sections','added_text_sections')}} if review and e['id'] in review else {})} for e in d['change_ledger']['events']])
     client={'schema':1,'checked':d['checked'],'source_count':d['source_count'],'production_eligible':False,'calcbloc':d['calcbloc'],'open_sources':hot,'detail_index':index,'change_summary':d['change_ledger']['summary']}
     raw=raw_json(client)
     if len(raw)>CLIENT_BYTES:raise ValueError('hot client size budget')
     return raw,parts
 def main():
     raw=(ROOT/'tax_snapshot.json').read_bytes().replace(b'\r\n',b'\n');d=json.loads(raw);result=compact(raw)
-    client,parts=client_files(d)
+    legal,review=legal_review_manifest(d)
+    result['legal_review']=legal
+    client,parts=client_files(d,review)
     result['client']={'path':'tax_client.json','bytes':len(client),'sha256':sha(client)}
     out=encode(result)
     for path,data in parts.items():
