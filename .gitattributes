@@ -1,0 +1,4 @@
+/tax_snapshot.json text eol=lf
+/tax_result.json text eol=lf
+/tax_client.json text eol=lf
+/tax_details/** text eol=lf

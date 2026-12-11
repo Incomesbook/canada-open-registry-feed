@@ -24,8 +24,53 @@ def encode(d):
     raw=(json.dumps(d,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n').encode('utf-8')
     if len(raw)>MAX_RESULT:raise ValueError('compact payload exceeds budget')
     return raw
+
+# Fixed page names; unchanged pages retain identical bytes. Historical versions live in Git.
+PAGE_ROWS=100
+PAGE_BYTES=524288
+CLIENT_BYTES=2000000
+def raw_json(d):return (json.dumps(d,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n').encode('utf-8')
+def atomic_bytes(path,raw):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
+        name=f.name;f.write(raw)
+    os.replace(name,path)
+def client_files(d):
+    import re
+    parts={};index={};hot={}
+    def add(key,rows):
+        if not re.fullmatch(r'[a-z_]{1,60}',key) or not isinstance(rows,list) or len(rows)>100000:raise ValueError('detail collection')
+        pages=[]
+        for start in range(0,len(rows),PAGE_ROWS):
+            records=rows[start:start+PAGE_ROWS]
+            raw=raw_json(records)
+            if len(raw)>PAGE_BYTES:raise ValueError('detail page exceeds byte budget: '+key)
+            path='tax_details/'+key+'/'+str(start//PAGE_ROWS)+'.json'
+            parts[path]=raw
+            pages.append({'path':path,'offset':start,'count':len(records),'bytes':len(raw),'sha256':sha(raw)})
+        index[key]={'total':len(rows),'pages':pages}
+    for k,v in d['open_sources'].items():
+        fields=[x for x in ('rows','files','resources') if x in v]
+        if len(fields)>1:raise ValueError('ambiguous detail')
+        field=fields[0] if fields else None;rows=v.get(field,[]) if field else []
+        add(k,rows)
+        hot[k]={**{a:b for a,b in v.items() if a not in ('rows','files','resources')},'detail_field':field}
+        if field:hot[k][field]=rows if k=='ontario_workbooks' else []
+    add('change_events',d['change_ledger']['events'])
+    client={'schema':1,'checked':d['checked'],'source_count':d['source_count'],'production_eligible':False,'calcbloc':d['calcbloc'],'open_sources':hot,'detail_index':index,'change_summary':d['change_ledger']['summary']}
+    raw=raw_json(client)
+    if len(raw)>CLIENT_BYTES:raise ValueError('hot client size budget')
+    return raw,parts
 def main():
-    raw=(ROOT/'tax_snapshot.json').read_bytes();out=encode(compact(raw))
+    raw=(ROOT/'tax_snapshot.json').read_bytes().replace(b'\r\n',b'\n');d=json.loads(raw);result=compact(raw)
+    client,parts=client_files(d)
+    result['client']={'path':'tax_client.json','bytes':len(client),'sha256':sha(client)}
+    out=encode(result)
+    for path,data in parts.items():
+        target=ROOT/path
+        if not target.exists() or target.read_bytes()!=data:atomic_bytes(target,data)
+    atomic_bytes(ROOT/'tax_client.json',client)
+    print(json.dumps({'client_bytes':len(client),'detail_pages':len(parts),'detail_bytes':sum(map(len,parts.values()))}))
     with tempfile.NamedTemporaryFile(dir=ROOT,delete=False) as f:
         name=f.name;f.write(out)
     os.replace(name,ROOT/'tax_result.json')
@@ -34,6 +79,11 @@ def main():
 def self_test():
     d={'schema':1,'production_eligible':False,'checked':'fixture','source_count':1,'calcbloc':{'status':'ok','tables':[]},'open_sources':{},'change_ledger':{'schema':1,'events':[],'last_good_inventory':{},'summary':{'pending_changes':0,'tracked_sources':0,'tracked_items':0}}}
     raw=json.dumps(d).encode();o=compact(raw)
+    client,pages=client_files(d);assert json.loads(client)['detail_index']['change_events']['total']==0 and not pages
+    d['open_sources']['fixture']={'rows':[{'x':i} for i in range(201)],'status':'ok'}
+    client,pages=client_files(d);idx=json.loads(client)['detail_index']['fixture'];assert idx['total']==201 and len(idx['pages'])==3
+    assert all(sha(pages[x['path']])==x['sha256'] for x in idx['pages'])
+    assert len(json.loads(client)['open_sources']['fixture']['rows'])==0
     assert not o['decision_ready'] and not o['production_eligible'] and o['full_evidence']['sha256']==sha(raw)
     d['change_ledger']['summary']['pending_changes']=1
     try:compact(json.dumps(d).encode())

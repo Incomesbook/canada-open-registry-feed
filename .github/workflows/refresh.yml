@@ -39,7 +39,7 @@ jobs:
           test -s tax_snapshot.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add registry.json tax_snapshot.json tax_result.json
+          git add registry.json tax_snapshot.json tax_result.json tax_client.json tax_details
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh open registry and tax evidence snapshots'
             git push
