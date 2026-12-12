@@ -160,6 +160,7 @@ def self_test():
         tax_open_sources.mb_business_guide_self_test()
         tax_open_sources.nt_payroll_self_test()
         tax_open_sources.nu_payroll_self_test()
+        tax_open_sources.nl_litr_discovery_self_test()
         # Synthetic normalized PDF pages: exact year, table identity, independent HSF band values.
         first='TABLEAU 3 2026 2027 Table d’imposition – Seuil maximal de la première tranche de revenu imposable 54 345 56 055 – Seuil maximal de la deuxième tranche de revenu imposable 108 680 112 105 – Seuil maximal de la troisième tranche de revenu imposable 132 245 136 410 – Montant personnel de base 18 952 19 549 Montant des besoins essentiels reconnus'
         hsf='TABLEAU 3 2026 2027 Seuils de réduction Cotisation de 1 % des particuliers au Fonds des services de santé – Seuil maximal de la première tranche de revenu 18 500 19 085 – Seuil maximal de la deuxième tranche de revenu 64 355 66 380'

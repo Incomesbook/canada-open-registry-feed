@@ -736,6 +736,65 @@ def nu_payroll_self_test():
     assert failed['status']=='error' and failed['rows']==old['rows'] and failed['checked']=='previous'
     print('PASS NU two-source payroll rate/scope and last-good retention')
 
+# Publication discovery only: no inferred annual amounts or legal applicability.
+NL_LITR_INDEX='https://www.assembly.nl.ca/legislation/sr/regulations/tableofregulations_i01-1.htm'
+def nl_litr_title_years(label):
+    m=re.fullmatch(r'Low Income Tax Reduction Regulations for the (20\d{2})(?: and (20\d{2}))? Taxation Years?',label,re.I)
+    if not m:raise ValueError('NL LITR title')
+    years=[int(y) for y in m.groups() if y]
+    if len(years)==2 and years[1]!=years[0]+1:raise ValueError('NL LITR year sequence')
+    return years
+def parse_nl_litr_index(raw):
+    from html.parser import HTMLParser
+    source=raw.decode('cp1252',errors='replace')
+    if not re.search(r'<title>\s*Table of Regulations\s*</title>',source,re.I) or 'Income Tax Act, 2000' not in qet_statute_text(source):raise ValueError('NL regulations index identity')
+    class Links(HTMLParser):
+        def __init__(self):super().__init__();self.href=None;self.parts=[];self.records={}
+        def handle_starttag(self,tag,attrs):
+            if tag=='a':self.href=dict(attrs).get('href');self.parts=[]
+        def handle_data(self,data):
+            if self.href:self.parts.append(data)
+        def handle_endtag(self,tag):
+            if tag!='a' or not self.href:return
+            label=' '.join(''.join(self.parts).split())
+            if label.casefold().startswith('low income tax reduction regulations'):
+                years=nl_litr_title_years(label)
+                url=urllib.parse.urljoin(NL_LITR_INDEX,self.href);p=urllib.parse.urlsplit(url)
+                if p.scheme!='https' or p.hostname!='www.assembly.nl.ca' or p.username or p.password or p.port not in (None,443) or p.query or p.fragment or not re.fullmatch(r'/legislation/sr/regulations/rc[0-9]{6}\.htm',p.path,re.I):raise ValueError('NL LITR link identity')
+                if url in self.records:raise ValueError('NL LITR duplicate link')
+                self.records[url]={'title':label,'years':years,'url':url}
+            self.href=None
+    p=Links();p.feed(source);p.close()
+    if not 1<=len(p.records)<=10:raise ValueError('NL LITR index coverage')
+    return [p.records[k] for k in sorted(p.records)]
+def nl_litr_discovery(previous,checked,now):
+    def fetch():
+        raw=checked(NL_LITR_INDEX,1000000);links=parse_nl_litr_index(raw);files=[]
+        for link in links:
+            body=checked(link['url'],1000000)
+            source=body.decode('cp1252',errors='replace')
+            titles=re.findall(r'<title[^>]*>(.*?)</title>',source,re.I|re.S)
+            title=' '.join(titles[0].split()) if len(titles)==1 else ''
+            match=re.fullmatch(r'NLR (\d{1,4}/\d{2}) - (.+) under the Income Tax Act, 2000',title,re.I)
+            if not match or nl_litr_title_years(match[2])!=link['years'] or 'This is an official version.' not in qet_statute_text(source):raise ValueError('NL LITR document identity')
+            item={**link,'regulation':match[1],'region':'NL','production_eligible':False,'effective_date':None}
+            files.append(dict(file=link['url'],sha256=digest(body),source=NL_LITR_INDEX,data=item))
+        return dict(source=NL_LITR_INDEX,sha256=digest(raw),files=files,latest_listed_year=max(y for x in links for y in x['years']),authority='Newfoundland and Labrador House of Assembly',license='Link, title, year and hash metadata only; no statutory body reproduced',scope='Low income tax reduction publication discovery only; absence from index is not proof of legal absence; no rates or applicability inferred')
+    return state(previous,now,fetch)
+def nl_litr_discovery_self_test():
+    link='<a href="/Legislation/sr/Regulations/rc260018.htm">Low Income Tax Reduction Regulations for the 2025 and 2026 Taxation Years</a>'
+    index=('<title>Table of Regulations</title>Income Tax Act, 2000 '+link).encode()
+    doc=b'<title>NLR 18/26 - Low Income Tax Reduction Regulations for the 2025 and 2026 Taxation Years under the Income Tax Act, 2000</title>This is an official version.'
+    def checked(u,n):return index if u==NL_LITR_INDEX else doc
+    old=nl_litr_discovery({},checked,lambda:'test')
+    assert old['status']=='ok' and old['latest_listed_year']==2026 and old['files'][0]['data']['years']==[2025,2026]
+    assert old['production_eligible'] is False and old['files'][0]['data']['effective_date'] is None
+    for bad in (index.replace(b'Table of Regulations',b'Other index'),index.replace(b'rc260018.htm',b'other.htm'),index.replace(b'2025 and 2026',b'2024 and 2026'),index+link.encode()):
+        r=nl_litr_discovery(old,lambda u,n:bad if u==NL_LITR_INDEX else doc,lambda:'test')
+        assert r['status']=='error' and r['files']==old['files']
+    r=nl_litr_discovery(old,lambda u,n:index if u==NL_LITR_INDEX else doc.replace(b'2025 and 2026',b'2026 and 2027'),lambda:'test')
+    assert r['status']=='error' and r['files']==old['files']
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -753,6 +812,7 @@ def refresh(previous,checked,robots,now,ua):
         mb_guide=pool.submit(mb_business_guide,old.get('mb_business_guide',{}),checked,now)
         nt_payroll_job=pool.submit(nt_payroll,old.get('nt_payroll',{}),checked,now)
         nu_payroll_job=pool.submit(nu_payroll,old.get('nu_payroll',{}),checked,now)
+        nl_litr_job=pool.submit(nl_litr_discovery,old.get('nl_litr_discovery',{}),checked,now)
         gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
@@ -765,5 +825,6 @@ def refresh(previous,checked,robots,now,ua):
         results['mb_business_guide']=mb_guide.result()
         results['nt_payroll']=nt_payroll_job.result()
         results['nu_payroll']=nu_payroll_job.result()
+        results['nl_litr_discovery']=nl_litr_job.result()
         results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results

@@ -2028,6 +2028,17 @@
       "redistribution": "Derived bounded scope and SHA-256 only; no PDF body reproduced",
       "note": "All-year ordinary salary within NU only; no inferred individual eligibility."
     }
+    ,{
+      "id": "nl-litr-regulation-discovery",
+      "name": "Newfoundland and Labrador Income Tax Act regulation index",
+      "url": "https://www.assembly.nl.ca/legislation/sr/regulations/tableofregulations_i01-1.htm",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official HTML, scheduled bounded publication discovery via HTTPS and robots",
+      "redistribution": "Link, title, year and hash metadata only; no statutory body reproduced",
+      "note": "No 2027 amounts inferred; current index publication coverage only."
+    }
   ],
   "coverage": {
     "previous_chat_links": 118,
@@ -2038,7 +2049,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 179,
+    "total_catalog_links": 180,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
