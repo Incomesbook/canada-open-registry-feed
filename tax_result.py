@@ -87,6 +87,8 @@ def main():
     result['qc_finance_thresholds']={k:v for k,v in d['open_sources'].get('qc_finance_thresholds',{}).items() if k in ('status','checked','error','source','sha256','rows','scope','latest_year')}
     result['nt_payroll']={k:v for k,v in d['open_sources'].get('nt_payroll',{}).items() if k in ('status','checked','error','source','sha256','rows','scope','production_eligible')}
     if result['nt_payroll'].get('status')!='ok':result['nt_payroll']['rows']=[]
+    result['nu_payroll']={k:v for k,v in d['open_sources'].get('nu_payroll',{}).items() if k in ('status','checked','error','source','sha256','guide_source','guide_sha256','rate_year','rows','scope','production_eligible')}
+    if result['nu_payroll'].get('status')!='ok':result['nu_payroll']['rows']=[]
     client,parts=client_files(d,review)
     result['client']={'path':'tax_client.json','bytes':len(client),'sha256':sha(client)}
     out=encode(result)

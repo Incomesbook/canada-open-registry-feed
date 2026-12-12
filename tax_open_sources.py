@@ -691,6 +691,43 @@ def nt_payroll_self_test():
     assert failed['status']=='error' and failed['rows']==good['rows'] and failed['checked']=='previous'
     print('PASS NT employee payroll rate/scope and last-good retention')
 
+NU_PAYROLL_RATE_URL='https://www.gov.nu.ca/sites/default/files/documents/2026-11/September_2026_Nunavut_Tax_Rate_Sheet_-_EN.pdf'
+NU_PAYROLL_GUIDE_URL='https://www.gov.nu.ca/sites/default/files/documents/2025-10/payroll_guide_-_guide_to_payroll_tax_withholding_an.pdf'
+NU_PAYROLL_SCOPE='employee normally working in Nunavut for same employer; all taxable remuneration; separate levy; no exemptions in conditional salary model'
+def parse_nu_payroll_text(rate_pages,guide_pages):
+    from decimal import Decimal
+    if len(rate_pages)!=1 or not 2<=len(guide_pages)<=10:raise ValueError('NU PDF scope')
+    rate=rate_pages[0]; guide=' '.join(guide_pages)
+    y=qet_one(r'NUNAVUT TAX RATES (20\d{2}) As of September 3, 2026',rate)
+    if y!='2026' or 'PAYROLL TAX RATES' not in rate:raise ValueError('NU rate sheet identity')
+    a=qet_one(r'Nunavut imposes payroll taxes on the gross remuneration \(including all salary, wages, allowances, and other benefits\) of all employees who work in Nunavut\. The rate of tax is: [• ]*(\d+(?:\.\d+)?)% of taxable remuneration',rate)
+    for phrase in ('Government of Nunavut Department of Finance','Guide to Payroll Tax Withholding and Reporting','not a substitute for the Act','Remuneration of less than $5,000 per annum earned in Nunavut if an employee normally works outside Nunavut','works more than one half of the employment term in the same position outside Nunavut','religious orders who have taken vows of poverty'):
+        if phrase not in guide:raise ValueError('NU guide identity/scope')
+    b=qet_one(r'Employers are required to withhold (\d+(?:\.\d+)?)% of gross remuneration paid from each employee at the time the employee is paid\.',guide)
+    r=Decimal(a)/100
+    if r!=Decimal(b)/100 or not 0<r<Decimal('0.1'):raise ValueError('NU rate conflict')
+    return int(y),str(r)
+def parse_nu_payroll(rate_raw,guide_raw):
+    y,r=parse_nu_payroll_text(pdf_text(rate_raw),pdf_text(guide_raw))
+    h=digest(rate_raw);g=digest(guide_raw)
+    row=dict(region='NU',kind='territorial-employee-payroll-tax',rate=r,rate_year=y,source=NU_PAYROLL_RATE_URL,source_sha256=h,guide_source=NU_PAYROLL_GUIDE_URL,guide_sha256=g,scope=NU_PAYROLL_SCOPE,production_eligible=False)
+    return dict(source=NU_PAYROLL_RATE_URL,sha256=h,guide_source=NU_PAYROLL_GUIDE_URL,guide_sha256=g,rate_year=y,rows=[row],scope=NU_PAYROLL_SCOPE,license='Derived numerical fact and provenance only; no PDF body reproduced',authority='Government of Nunavut Finance rate sheet and employer guide')
+def nu_payroll(previous,checked,now):
+    return state(previous,now,lambda:parse_nu_payroll(checked(NU_PAYROLL_RATE_URL,1000000),checked(NU_PAYROLL_GUIDE_URL,2000000)))
+def nu_payroll_self_test():
+    rate='NUNAVUT TAX RATES 2026 As of September 3, 2026 PAYROLL TAX RATES Nunavut imposes payroll taxes on the gross remuneration (including all salary, wages, allowances, and other benefits) of all employees who work in Nunavut. The rate of tax is: • 2% of taxable remuneration'
+    guide=['Government of Nunavut Department of Finance Guide to Payroll Tax Withholding and Reporting not a substitute for the Act','Employers are required to withhold 2% of gross remuneration paid from each employee at the time the employee is paid. Remuneration of less than $5,000 per annum earned in Nunavut if an employee normally works outside Nunavut works more than one half of the employment term in the same position outside Nunavut religious orders who have taken vows of poverty']
+    assert parse_nu_payroll_text([rate],guide)==(2026,'0.02')
+    for bad in (rate.replace('2%','3%'),rate.replace('2026 As','2025 As'),rate+rate):
+        try:parse_nu_payroll_text([bad],guide)
+        except ValueError:pass
+        else:raise AssertionError('invalid NU payroll rate accepted')
+    def blocked(*args):raise ValueError('robots denied')
+    old=dict(status='ok',checked='previous',rows=[{'rate':'0.02'}],production_eligible=False)
+    failed=nu_payroll(old,blocked,lambda:'attempt')
+    assert failed['status']=='error' and failed['rows']==old['rows'] and failed['checked']=='previous'
+    print('PASS NU two-source payroll rate/scope and last-good retention')
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -707,6 +744,7 @@ def refresh(previous,checked,robots,now,ua):
         qc_fuel=pool.submit(qc_fuel_reference,old.get('qc_fuel_reference',{}),checked,now)
         mb_guide=pool.submit(mb_business_guide,old.get('mb_business_guide',{}),checked,now)
         nt_payroll_job=pool.submit(nt_payroll,old.get('nt_payroll',{}),checked,now)
+        nu_payroll_job=pool.submit(nu_payroll,old.get('nu_payroll',{}),checked,now)
         gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
@@ -718,5 +756,6 @@ def refresh(previous,checked,robots,now,ua):
         results['qc_fuel_reference']=qc_fuel.result()
         results['mb_business_guide']=mb_guide.result()
         results['nt_payroll']=nt_payroll_job.result()
+        results['nu_payroll']=nu_payroll_job.result()
         results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results

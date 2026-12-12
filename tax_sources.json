@@ -2004,7 +2004,29 @@
       "auto_data": false,
       "api_status": "Direct approved local transport HTTP403 on 2026-12-12; not activated",
       "redistribution": "No redistribution",
-      "note": "Current official public reference identified; automated access and scope validation unresolved."
+      "note": "HTML access remains blocked; separate official rate-sheet and guide PDFs are independently validated without bypass."
+    },
+    {
+      "id": "nu-payroll-rate-sheet-2026",
+      "name": "Nunavut official September 2026 tax rate sheet",
+      "url": "https://www.gov.nu.ca/sites/default/files/documents/2026-11/September_2026_Nunavut_Tax_Rate_Sheet_-_EN.pdf",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official PDF; two-source payroll rate agreement, HTTPS and robots",
+      "redistribution": "Derived numerical fact and SHA-256 only; no PDF body reproduced",
+      "note": "2026 dated rate; next year only unchanged-rate conditional assumption."
+    },
+    {
+      "id": "nu-payroll-employer-guide",
+      "name": "Nunavut official payroll tax withholding and reporting guide",
+      "url": "https://www.gov.nu.ca/sites/default/files/documents/2025-10/payroll_guide_-_guide_to_payroll_tax_withholding_an.pdf",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official PDF; employer withholding rate and exemptions, HTTPS and robots",
+      "redistribution": "Derived bounded scope and SHA-256 only; no PDF body reproduced",
+      "note": "All-year ordinary salary within NU only; no inferred individual eligibility."
     }
   ],
   "coverage": {
@@ -2016,7 +2038,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 177,
+    "total_catalog_links": 179,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
