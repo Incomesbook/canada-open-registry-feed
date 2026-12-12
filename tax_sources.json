@@ -1972,6 +1972,17 @@
       "api_status": "Free official PDF, bounded date/rate extraction; verified HTTPS and robots",
       "redistribution": "Derived numerical facts only; no publication reproduced",
       "note": "Announced regular provincial fuel tax only, not legal eligibility; fixed bulletin monitored for revisions, not discovery of later bulletins."
+    },
+    {
+      "id": "mb-business-structure-guide",
+      "name": "Manitoba government Choose Your Business Structure",
+      "url": "https://www.gov.mb.ca/jec/busdev/business/business_structures.html",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official HTML; strict heading identity and coverage, HTTPS and robots",
+      "redistribution": "Derived factual topic labels and SHA-256 only; no page body reproduced",
+      "note": "Supplementary guide with six topics; not exhaustive registration categories, tax authority or legal eligibility."
     }
   ],
   "coverage": {
@@ -1983,7 +1994,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 174,
+    "total_catalog_links": 175,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }

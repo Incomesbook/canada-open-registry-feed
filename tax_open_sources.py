@@ -623,6 +623,42 @@ def gazette_notices(previous,checked,now,key):
         return dict(source=url,sha256=digest(raw),files=sorted(merged.values(),key=lambda x:x['file']),current_feed_count=len(items),unique_feed_count=len(records),future_dated_count=scheduled,unverified_date_count=len(invalid_dates),license='Link and date metadata only; no document reproduced',authority='Official Canada Gazette publication notices',scope='Part '+part+'; publisher date is not effective date; no tax rate or legal interpretation')
     return state(previous,now,fetch)
 
+# Supplemental provincial guide evidence; no legal form or tax eligibility is inferred.
+MB_GUIDE_URL='https://www.gov.mb.ca/jec/busdev/business/business_structures.html'
+MB_GUIDE_HEADINGS=(('h2','Sole proprietorship','sole-proprietorship'),('h2','Partnership','partnership'),('h2','Corporation','corporation'),('h3','Provincial corporation (Manitoba)','provincial-corporation'),('h3','Federal corporation','federal-corporation'),('h3','Extra-provincial registration','extra-provincial-registration'))
+def parse_mb_business_guide(raw):
+    if len(raw)>1000000:raise ValueError('MB guide size')
+    html=raw.decode('utf-8-sig')
+    headings=[(tag.lower(),qet_statute_text(body)) for tag,body in re.findall(r'<(h[1-3])\b[^>]*>(.*?)</\1>',html,re.I|re.S)]
+    if headings.count(('h1','Choose Your Business Structure'))!=1 or headings.count(('h2','Disclaimer'))!=1:
+        raise ValueError('MB guide identity')
+    positions=[]
+    for tag,label,key in MB_GUIDE_HEADINGS:
+        if headings.count((tag,label))!=1:raise ValueError('MB guide required heading missing or ambiguous: '+key)
+        positions.append(headings.index((tag,label)))
+    if positions!=sorted(positions) or positions[-1]>=headings.index(('h2','Disclaimer')):
+        raise ValueError('MB guide structure')
+    h=digest(raw)
+    return dict(source=MB_GUIDE_URL,sha256=h,rows=[{'region':'MB','guide_topic':key,'label':label,'source':MB_GUIDE_URL,'source_sha256':h,'production_eligible':False} for _,label,key in MB_GUIDE_HEADINGS],scope='Six headings in supplemental government business-structure guide, not an exhaustive registry or legal interpretation; extra-provincial registration is not a separate taxable legal form',license='Derived factual topic labels and SHA-256 only; no page body reproduced',authority='Manitoba government general business guidance')
+def mb_business_guide(previous,checked,now):
+    return state(previous,now,lambda:parse_mb_business_guide(checked(MB_GUIDE_URL,1000000)))
+
+def mb_business_guide_self_test():
+    html='<h1>Choose Your Business Structure</h1>'+''.join('<'+tag+'>'+label+'</'+tag+'>' for tag,label,_ in MB_GUIDE_HEADINGS)+'<h2>Disclaimer</h2>'
+    raw=html.encode('utf-8')
+    good=parse_mb_business_guide(raw)
+    assert len(good['rows'])==6 and len({r['guide_topic'] for r in good['rows']})==6
+    assert all(r['production_eligible'] is False for r in good['rows'])
+    for bad in (raw.replace(b'Partnership',b'Other'),raw.replace(b'<h2>Partnership</h2>',b'<h2>Partnership</h2><h2>Partnership</h2>'),raw.replace(b'Choose Your Business Structure',b'Other page')):
+        try:parse_mb_business_guide(bad)
+        except ValueError:pass
+        else:raise AssertionError('invalid MB guide accepted')
+    def blocked(*args):raise ValueError('robots denied')
+    previous=dict(good,status='ok',checked='previous',production_eligible=False)
+    failure=mb_business_guide(previous,blocked,lambda:'attempt')
+    assert failure['status']=='error' and failure['rows']==good['rows'] and failure['checked']=='previous' and failure['production_eligible'] is False
+    print('PASS MB guide identity, coverage, failure retention and no eligibility promotion')
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -637,6 +673,7 @@ def refresh(previous,checked,robots,now,ua):
         cross=pool.submit(bracket_crosscheck,old.get('bracket_crosscheck',{}),checked,now)
         qc_finance=pool.submit(qc_finance_thresholds,old.get('qc_finance_thresholds',{}),checked,now)
         qc_fuel=pool.submit(qc_fuel_reference,old.get('qc_fuel_reference',{}),checked,now)
+        mb_guide=pool.submit(mb_business_guide,old.get('mb_business_guide',{}),checked,now)
         gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
@@ -646,5 +683,6 @@ def refresh(previous,checked,robots,now,ua):
         sections=pool.submit(law_sections,old.get('law_sections',{}),repo,checked,now)
         results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result(),qet_on=qet_on.result(),qet_bc=qet_bc.result(),qet_sk=qet_sk.result(),bracket_crosscheck=cross.result(),qc_finance_thresholds=qc_finance.result())
         results['qc_fuel_reference']=qc_fuel.result()
+        results['mb_business_guide']=mb_guide.result()
         results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results
