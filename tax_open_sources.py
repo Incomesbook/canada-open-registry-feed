@@ -837,6 +837,103 @@ def qc_ramq_bulletin_self_test():
     assert qc_ramq_bulletin(old,denied,lambda:'test')['status']=='error'
     print('PASS QC RAMQ 2026 annual parameters, scope and last-good retention')
 
+# Publication monitoring: metadata changes enter the review ledger, never automatic rate promotion.
+QC_SCHEDULE_K_INDEX='https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/tp-1-v/'
+QC_BULLETIN_PREFIX='https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/Bulletins/FR/'
+def qc_bulletin_index(previous,checked,now):
+    def fetch():
+        from html import unescape
+        raw=checked(QC_FINANCE_PUBLICATIONS,4000000);html=raw.decode('utf-8-sig')
+        if not re.search(r'<title[^>]*>\s*Publications du ministère des Finances\s*\|\s*Gouvernement du Québec\s*</title>',html,re.I):raise ValueError('QC bulletin index identity')
+        files={}
+        for a in re.findall(r'<a\b[^>]*>.*?</a>',html,re.S|re.I):
+            if not re.search(r'BULFR_20\d{2}-\d+\.pdf',a):continue
+            url=unescape(qet_one(r'href="([^"]+)"',a))
+            m=re.fullmatch(re.escape(QC_BULLETIN_PREFIX)+r'BULFR_(20\d{2})-([1-9]\d{0,2})\.pdf',url)
+            if not m or url in files:raise ValueError('QC bulletin link identity/duplicate')
+            title=re.sub(r'\s*\(PDF\s+[\d,.]+\s*(?:Ko|Mo)\)\s*\Z','',qet_statute_text(a))
+            if not 3<=len(title)<=1500:raise ValueError('QC bulletin title')
+            data={'bulletin_id':m[1]+'-'+m[2],'publication_year':int(m[1]),'title':title,'url':url,'region':'QC','production_eligible':False,'tax_year':None,'effective_date':None,'hash_kind':'link_metadata_not_document'}
+            files[url]={'file':url,'source':QC_FINANCE_PUBLICATIONS,'sha256':digest(json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()),'data':data}
+        if not 1<=len(files)<=100:raise ValueError('QC bulletin index coverage')
+        latest=max((r['data']['publication_year'],int(r['data']['bulletin_id'].split('-')[1])) for r in files.values())
+        if previous.get('latest_bulletin') and tuple(map(int,previous['latest_bulletin'].split('-')))>latest:raise ValueError('QC bulletin publication regression')
+        return {'source':QC_FINANCE_PUBLICATIONS,'sha256':digest(raw),'files':[files[k] for k in sorted(files)],'latest_bulletin':str(latest[0])+'-'+str(latest[1]),'scope':'Listed Finance bulletin metadata only; new or changed links require document and legal review; absence is not proof of nonpublication','license':'Link, title and metadata hash only','authority':'Quebec Ministry of Finance'}
+    return state(previous,now,fetch)
+
+def qc_schedule_k_discovery(previous,checked,now):
+    def fetch():
+        from html import unescape
+        raw=checked(QC_SCHEDULE_K_INDEX,4000000);html=raw.decode('utf-8-sig');t=qet_statute_text(html)
+        if not re.search(r'<title[^>]*>\s*Revenu Québec-\s*Income Tax Return, Schedules and Guide\s*</title>',html,re.I):raise ValueError('QC Schedule K index identity')
+        year=int(qet_one(r'The documents listed on this page contain instructions for filing your income tax return for the (20\d{2}) taxation year\.',t))
+        current=datetime.date.today().year
+        if year not in (current-1,current) or year<previous.get('latest_listed_year',0):raise ValueError('QC Schedule K publication year')
+        matches=[]
+        for a in re.findall(r'<a\b[^>]*>.*?</a>',html,re.S|re.I):
+            label=qet_statute_text(a)
+            if not re.match(r'Schedule K\b',label):continue
+            path=unescape(qet_one(r'href="([^"]+)"',a));decoded=urllib.parse.unquote(path)
+            m=re.fullmatch(r'/documents/en/formulaires/tp/('+str(year)+r'-(?:0[1-9]|1[0-2]))/TP-1\.D\.K-V\(\1\)\.pdf',decoded)
+            if not m or not re.match(r'Schedule K\s*[–—-]\s*Premium Payable Under the Québec Prescription Drug Insurance Plan\b',label):raise ValueError('QC Schedule K link identity')
+            matches.append((urllib.parse.urljoin(QC_SCHEDULE_K_INDEX,path),m[1]))
+        if len(matches)!=1:raise ValueError('QC Schedule K unique publication')
+        url,edition=matches[0]
+        pdf=checked(url,2000000);pages=pdf_text(pdf)
+        if pages and pages[-1]=='':pages=pages[:-1]
+        if not 1<=len(pages)<=12:raise ValueError('QC Schedule K page coverage')
+        for i,p in enumerate(pages,1):
+            if not re.search(r'TP-1\.D\.K-V\s*\('+re.escape(edition)+r'\)\s*'+str(i)+r'\s+of\s+'+str(len(pages))+r'\b',p):raise ValueError('QC Schedule K PDF identity')
+        if 'premium payable under the québec prescription drug insurance plan' not in ' '.join(pages).lower():raise ValueError('QC Schedule K premium heading')
+        data={'year':year,'edition':edition,'region':'QC','kind':'qc-schedule-k-publication','url':url,'pages':len(pages),'requested_year':current,'publication_status':'published' if year==current else 'pending','production_eligible':False,'effective_date':None,'hash_kind':'document_bytes'}
+        return {'source':QC_SCHEDULE_K_INDEX,'sha256':digest(raw),'files':[{'file':url,'source':QC_SCHEDULE_K_INDEX,'sha256':digest(pdf),'data':data}],'latest_listed_year':year,'requested_year':current,'scope':'Official Schedule K publication discovery and PDF identity only; no annual rates, proration or eligibility inferred','license':'Link, edition, page count and PDF hash only','authority':'Revenu Quebec'}
+    return state(previous,now,fetch)
+
+def qc_finance_publication_bundle(old,checked,now):
+    cache={}
+    def get(url,limit):
+        if url!=QC_FINANCE_PUBLICATIONS:return checked(url,limit)
+        if 'raw' not in cache and 'error' not in cache:
+            try:cache['raw']=checked(url,limit)
+            except Exception as e:cache['error']=e
+        if 'error' in cache:raise cache['error']
+        if len(cache['raw'])>limit:raise ValueError('QC index bound')
+        return cache['raw']
+    return qc_finance_thresholds(old.get('qc_finance_thresholds',{}),get,now),qc_bulletin_index(old.get('qc_bulletin_index',{}),get,now)
+
+def qc_publication_discovery_self_test():
+    from unittest.mock import patch
+    y=datetime.date.today().year;ed=str(y-1)+'-12'
+    title='<title>Publications du ministère des Finances | Gouvernement du Québec</title>'
+    link=lambda n:'<a href="'+QC_BULLETIN_PREFIX+'BULFR_'+str(n)+'.pdf">Fiscal bulletin (PDF 400 Ko)</a>'
+    old_index=(title+link(str(y)+'-1')).encode()
+    get=lambda b:lambda u,n:b
+    a=qc_bulletin_index({},get(old_index),lambda:'test')
+    assert a['status']=='ok' and len(a['files'])==1 and a['files'][0]['data']['tax_year'] is None
+    b=qc_bulletin_index(a,get((title+link(str(y)+'-1')+link(str(y+1)+'-1')).encode()),lambda:'test')
+    assert b['status']=='ok' and len(b['files'])==2 and b['latest_bulletin']==str(y+1)+'-1'
+    for raw in (old_index+link(str(y)+'-1').encode(),old_index.replace(b'cdn-contenu.quebec.ca',b'other.example'),b'<title>other</title>'):
+        q=qc_bulletin_index(a,get(raw),lambda:'test');assert q['status']=='error' and q['files']==a['files']
+    assert qc_bulletin_index(b,get(old_index),lambda:'test')['status']=='error'
+    def form(year,edition):
+        return ('<title>Revenu Québec- Income Tax Return, Schedules and Guide</title>The documents listed on this page contain instructions for filing your income tax return for the '+str(year)+' taxation year. <a href="/documents/en/formulaires/tp/'+edition+'/TP-1.D.K-V%28'+edition+'%29.pdf">Schedule K – Premium Payable Under the Québec Prescription Drug Insurance Plan</a>').encode()
+    f=form(y-1,ed)
+    pages=lambda edition:['TP-1.D.K-V ('+edition+') 1 of 2 Premium payable under the Québec prescription drug insurance plan','TP-1.D.K-V ('+edition+') 2 of 2']
+    with patch(__name__+'.pdf_text',return_value=pages(ed)):
+        q=qc_schedule_k_discovery({},lambda u,n:f if u==QC_SCHEDULE_K_INDEX else b'%PDF-fixture',lambda:'test')
+    assert q['status']=='ok' and q['files'][0]['data']['publication_status']=='pending'
+    for bad in (f.replace(b'Schedule K',b'Schedule R'),f.replace(b'/documents/',b'https://other.example/documents/'),f+f):
+        with patch(__name__+'.pdf_text',return_value=pages(ed)):
+            result=qc_schedule_k_discovery(q,lambda u,n:bad if u==QC_SCHEDULE_K_INDEX else b'%PDF-fixture',lambda:'test')
+        assert result['status']=='error' and result['files']==q['files']
+    new_ed=str(y)+'-12';new_f=form(y,new_ed)
+    with patch(__name__+'.pdf_text',return_value=pages(new_ed)):
+        result=qc_schedule_k_discovery(q,lambda u,n:new_f if u==QC_SCHEDULE_K_INDEX else b'%PDF-new',lambda:'test')
+    assert result['status']=='ok' and result['files'][0]['data']['publication_status']=='published'
+    with patch(__name__+'.pdf_text',return_value=pages(ed)):
+        assert qc_schedule_k_discovery(q,lambda u,n:new_f if u==QC_SCHEDULE_K_INDEX else b'%PDF-new',lambda:'test')['status']=='error'
+    print('PASS QC bulletin and Schedule K publication discovery')
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -849,13 +946,14 @@ def refresh(previous,checked,robots,now,ua):
         qet_bc=pool.submit(qet_statute,old.get('qet_bc',{}),checked,now,'BC')
         qet_sk=pool.submit(qet_statute,old.get('qet_sk',{}),checked,now,'SK')
         cross=pool.submit(bracket_crosscheck,old.get('bracket_crosscheck',{}),checked,now)
-        qc_finance=pool.submit(qc_finance_thresholds,old.get('qc_finance_thresholds',{}),checked,now)
+        qc_finance=pool.submit(qc_finance_publication_bundle,old,checked,now)
         qc_fuel=pool.submit(qc_fuel_reference,old.get('qc_fuel_reference',{}),checked,now)
         mb_guide=pool.submit(mb_business_guide,old.get('mb_business_guide',{}),checked,now)
         nt_payroll_job=pool.submit(nt_payroll,old.get('nt_payroll',{}),checked,now)
         nu_payroll_job=pool.submit(nu_payroll,old.get('nu_payroll',{}),checked,now)
         nl_litr_job=pool.submit(nl_litr_discovery,old.get('nl_litr_discovery',{}),checked,now)
         ramq_job=pool.submit(qc_ramq_bulletin,old.get('qc_ramq_bulletin',{}),checked,now)
+        schedule_k_job=pool.submit(qc_schedule_k_discovery,old.get('qc_schedule_k_discovery',{}),checked,now)
         gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
@@ -863,12 +961,14 @@ def refresh(previous,checked,robots,now,ua):
         laws=pool.submit(legis_index,old.get('law_index',{}),results['federal_laws_index'],checked,now)
         repo=mirror.result()
         sections=pool.submit(law_sections,old.get('law_sections',{}),repo,checked,now)
-        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result(),qet_on=qet_on.result(),qet_bc=qet_bc.result(),qet_sk=qet_sk.result(),bracket_crosscheck=cross.result(),qc_finance_thresholds=qc_finance.result())
+        results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result(),qet_on=qet_on.result(),qet_bc=qet_bc.result(),qet_sk=qet_sk.result(),bracket_crosscheck=cross.result(),qc_finance_thresholds=qc_finance.result()[0])
+        results['qc_bulletin_index']=qc_finance.result()[1]
         results['qc_fuel_reference']=qc_fuel.result()
         results['mb_business_guide']=mb_guide.result()
         results['nt_payroll']=nt_payroll_job.result()
         results['nu_payroll']=nu_payroll_job.result()
         results['nl_litr_discovery']=nl_litr_job.result()
         results['qc_ramq_bulletin']=ramq_job.result()
+        results['qc_schedule_k_discovery']=schedule_k_job.result()
         results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results
