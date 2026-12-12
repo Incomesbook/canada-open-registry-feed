@@ -795,6 +795,48 @@ def nl_litr_discovery_self_test():
     r=nl_litr_discovery(old,lambda u,n:index if u==NL_LITR_INDEX else doc.replace(b'2025 and 2026',b'2026 and 2027'),lambda:'test')
     assert r['status']=='error' and r['files']==old['files']
 
+# Quebec prescription drug insurance tax-year reference, distinct from pharmacy charges and HSF.
+QC_RAMQ_BULLETIN='https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/Bulletins/EN/BULEN_2026-9.pdf'
+QC_RAMQ_SCOPE='Official announced calendar-year premium parameters only; no enrolment, exemption, household income or actual liability inferred'
+def parse_qc_ramq_bulletin(raw):
+    from decimal import Decimal
+    pages=pdf_text(raw)
+    candidates=[p for p in pages if 'Amount of the exemptions allowed for the purpose of calculating the premium payable under the PPDIP for 2026' in p and 'Household composition' in p]
+    if len(candidates)!=1:raise ValueError('QC RAMQ table identity')
+    t=candidates[0]
+    if not re.search(r'December 10, 2026\s+2026-9',t):raise ValueError('QC RAMQ bulletin identity')
+    maximum=qet_one(r'2026 calendar year, the maximum premium payable is \x24([\d,.]+) per adult',t)
+    tier=qet_one(r'applies to the first \x24([\d ,]+) of income covered',t)
+    table=t.split('Household composition',1)[1]
+    labels=['1 adult, no children','1 adult, 1 child','1 adult, 2 or more children','2 adults, no children','2 adults, 1 child','2 adults, 2 or more children']
+    exemptions=[int(qet_one(re.escape(label)+r'\s+(\d{1,3}[ ,]\d{3})(?!\d)',table).replace(' ','').replace(',','')) for label in labels]
+    pairs=[]
+    for ordinal in ('first','second'):
+        m=qet_one(r'For 2026, the '+ordinal+r' contribution rate is ([\d.]+)%, in the case of a single person, and ([\d.]+)%',t)
+        pairs.append([Decimal(x)/100 for x in m])
+    cap=Decimal(maximum.replace(',',''));band=int(tier.replace(' ','').replace(',',''))
+    if not 0<cap<10000 or not 0<band<100000 or not all(0<x<1000000 for x in exemptions) or not exemptions[0]<exemptions[1]<exemptions[2] or not exemptions[3]<exemptions[4]<exemptions[5] or not all(0<couple<single<Decimal('.5') for single,couple in pairs) or not all(a<b for a,b in zip(pairs[0],pairs[1])):raise ValueError('QC RAMQ parameter range')
+    h=digest(raw)
+    return {'source':QC_RAMQ_BULLETIN,'sha256':h,'authority':'Quebec Ministry of Finance information bulletin 2026-9','license':'Derived numerical facts only; no PDF body reproduced','scope':QC_RAMQ_SCOPE,'rows':[{'kind':'qc-ramq-annual-premium-parameters','region':'QC','year':2026,'publication_date':'2026-12-10','source':QC_RAMQ_BULLETIN,'source_sha256':h,'scope':QC_RAMQ_SCOPE,'production_eligible':False,'parameters':{'maximum_per_adult_CAD':str(cap),'first_band_CAD':str(band),'single_first_rate':str(pairs[0][0]),'couple_first_rate':str(pairs[0][1]),'single_second_rate':str(pairs[1][0]),'couple_second_rate':str(pairs[1][1]),**{k:str(v) for k,v in zip(('one_adult_no_children','one_adult_one_child','one_adult_two_plus_children','two_adults_no_children','two_adults_one_child','two_adults_two_plus_children'),exemptions)}}}]}
+def qc_ramq_bulletin(previous,checked,now):
+    return state(previous,now,lambda:parse_qc_ramq_bulletin(checked(QC_RAMQ_BULLETIN,4000000)))
+def qc_ramq_bulletin_self_test():
+    from unittest.mock import patch
+    fixture='December 10, 2026 2026-9 2026 calendar year, the maximum premium payable is '+chr(36)+'777.50 per adult applies to the first '+chr(36)+'5 000 of income covered Amount of the exemptions allowed for the purpose of calculating the premium payable under the PPDIP for 2026 Household composition Amount of the exemption 1 adult, no children 20 360 1 adult, 1 child 33 010 1 adult, 2 or more children 37 315 2 adults, no children 33 010 2 adults, 1 child 37 315 2 adults, 2 or more children 41 295 For 2026, the first contribution rate is 8.07%, in the case of a single person, and 4.05% For 2026, the second contribution rate is 12.11%, in the case of a single person, and 6.06%'
+    raw=b'%PDF-fixture'
+    with patch(__name__+'.pdf_text',return_value=[fixture]):
+        old=qc_ramq_bulletin({},lambda u,n:raw,lambda:'test')
+    assert old['status']=='ok' and old['production_eligible'] is False
+    p=old['rows'][0]['parameters']
+    assert p=={'maximum_per_adult_CAD':'777.50','first_band_CAD':'5000','single_first_rate':'0.0807','couple_first_rate':'0.0405','single_second_rate':'0.1211','couple_second_rate':'0.0606','one_adult_no_children':'20360','one_adult_one_child':'33010','one_adult_two_plus_children':'37315','two_adults_no_children':'33010','two_adults_one_child':'37315','two_adults_two_plus_children':'41295'}
+    for bad in (fixture.replace('December 10, 2026','December 10, 2025'),fixture.replace('1 adult, 1 child 33 010','1 adult, 1 child 10 010'),fixture.replace('12.11%','2.11%'),fixture.replace('2 adults, no children 33 010','missing'),fixture+' 1 adult, no children 20 360'):
+        with patch(__name__+'.pdf_text',return_value=[bad]):
+            failed=qc_ramq_bulletin(old,lambda u,n:raw,lambda:'test')
+        assert failed['status']=='error' and failed['rows']==old['rows']
+    def denied(*args):raise ValueError('robots denied')
+    assert qc_ramq_bulletin(old,denied,lambda:'test')['status']=='error'
+    print('PASS QC RAMQ 2026 annual parameters, scope and last-good retention')
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -813,6 +855,7 @@ def refresh(previous,checked,robots,now,ua):
         nt_payroll_job=pool.submit(nt_payroll,old.get('nt_payroll',{}),checked,now)
         nu_payroll_job=pool.submit(nu_payroll,old.get('nu_payroll',{}),checked,now)
         nl_litr_job=pool.submit(nl_litr_discovery,old.get('nl_litr_discovery',{}),checked,now)
+        ramq_job=pool.submit(qc_ramq_bulletin,old.get('qc_ramq_bulletin',{}),checked,now)
         gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
@@ -826,5 +869,6 @@ def refresh(previous,checked,robots,now,ua):
         results['nt_payroll']=nt_payroll_job.result()
         results['nu_payroll']=nu_payroll_job.result()
         results['nl_litr_discovery']=nl_litr_job.result()
+        results['qc_ramq_bulletin']=ramq_job.result()
         results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results

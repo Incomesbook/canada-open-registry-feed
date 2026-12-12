@@ -2038,6 +2038,17 @@
       "api_status": "Free official HTML, scheduled bounded publication discovery via HTTPS and robots",
       "redistribution": "Link, title, year and hash metadata only; no statutory body reproduced",
       "note": "No 2027 amounts inferred; current index publication coverage only."
+    },
+    {
+      "id": "qc-ramq-bulletin-2026",
+      "name": "Quebec public prescription drug insurance premium 2026",
+      "url": "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/Bulletins/EN/BULEN_2026-9.pdf",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official PDF; scheduled HTTPS and robots checks; retrieval status reported separately",
+      "redistribution": "Derived numerical facts and provenance only",
+      "note": "Calendar-year 2026 parameters, not proof of personal coverage or liability. No carry-forward to 2027."
     }
   ],
   "coverage": {
@@ -2049,7 +2060,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 180,
+    "total_catalog_links": 181,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }
