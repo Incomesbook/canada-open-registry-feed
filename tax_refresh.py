@@ -160,6 +160,20 @@ def self_test():
         tax_open_sources.mb_business_guide_self_test()
         tax_open_sources.nt_payroll_self_test()
         tax_open_sources.nu_payroll_self_test()
+        # Synthetic normalized PDF pages: exact year, table identity, independent HSF band values.
+        first='TABLEAU 3 2026 2027 Table d’imposition – Seuil maximal de la première tranche de revenu imposable 54 345 56 055 – Seuil maximal de la deuxième tranche de revenu imposable 108 680 112 105 – Seuil maximal de la troisième tranche de revenu imposable 132 245 136 410 – Montant personnel de base 18 952 19 549 Montant des besoins essentiels reconnus'
+        hsf='TABLEAU 3 2026 2027 Seuils de réduction Cotisation de 1 % des particuliers au Fonds des services de santé – Seuil maximal de la première tranche de revenu 18 500 19 085 – Seuil maximal de la deuxième tranche de revenu 64 355 66 380'
+        with patch.object(tax_open_sources,'pdf_text',return_value=[first,hsf]):
+            rr=tax_open_sources.parse_qc_finance_thresholds(b'%PDF-test',2027,'https://example.org/test.pdf')
+            assert [r['individual_hsf']['first_threshold_CAD'] for r in rr]==[18500,19085]
+            assert [r['individual_hsf']['second_threshold_CAD'] for r in rr]==[64355,66380]
+            assert all(r['individual_hsf']['rate']=='0.01' and r['production_eligible'] is False for r in rr)
+            assert [r['basic_personal_amount_CAD'] for r in rr]==[18952,19549]
+        for bad in ([first],[first,hsf,hsf],[first,hsf.replace('2026 2027','2025 2026')],[first,hsf.replace('64 355','17 355')]):
+            with patch.object(tax_open_sources,'pdf_text',return_value=bad):
+                try:tax_open_sources.parse_qc_finance_thresholds(b'%PDF-test',2027,'https://example.org/test.pdf')
+                except ValueError:pass
+                else:raise AssertionError('QC HSF malformed evidence must fail closed')
         print('PASS safe HTTP diagnostics, host deferral, robots single-flight cache and fail-closed robots')
     finally:
         _RATE_BLOCK.clear()

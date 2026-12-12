@@ -520,11 +520,19 @@ def parse_qc_finance_thresholds(raw,year,url):
         x=qet_one('Seuil maximal de la '+label+r' tranche de revenu imposable '+money+' '+money+r'(?=\s*[–—-])',t)
         values.append([int(v.replace(' ','')) for v in x])
     bpa=qet_one(r'Montant personnel de base '+money+' '+money+r'\s+Montant des besoins essentiels reconnus',t)
+    hsf=[p for p in pages if 'TABLEAU 3' in p and 'Cotisation de 1 % des particuliers au Fonds des services de santé' in p]
+    if len(hsf)!=1:raise ValueError('QC individual HSF table identity')
+    ht=hsf[0]
+    if not re.search(r'\b'+str(year-1)+r'\s+'+str(year)+r'\s+Seuils de réduction',ht):raise ValueError('QC individual HSF year')
+    hs=qet_one(r'Cotisation de (1) % des particuliers au Fonds des services de santé\s+[–—-]\s+Seuil maximal de la première tranche de revenu '+money+' '+money+r'\s+[–—-]\s+Seuil maximal de la deuxième tranche de revenu '+money+' '+money,ht)
+    first=[int(v.replace(' ','')) for v in hs[1:3]]
+    second=[int(v.replace(' ','')) for v in hs[3:5]]
+    if any(not 0<a<b<1000000 for a,b in zip(first,second)):raise ValueError('QC individual HSF thresholds')
     out=[]
     for i,y in enumerate((year-1,year)):
         bounds=[v[i] for v in values]
         if not 0<bounds[0]<bounds[1]<bounds[2]:raise ValueError('QC thresholds continuity')
-        out.append({'year':y,'region':'QC','thresholds_CAD':bounds,'basic_personal_amount_CAD':int(bpa[i].replace(' ','')),'source':url,'source_sha256':digest(raw),'scope':'Published indexed thresholds only; no marginal rate determination','production_eligible':False})
+        out.append({'year':y,'region':'QC','thresholds_CAD':bounds,'basic_personal_amount_CAD':int(bpa[i].replace(' ','')),'individual_hsf':{'first_threshold_CAD':first[i],'second_threshold_CAD':second[i],'rate':'0.01','scope':'Published indexed thresholds only; contribution caps and eligibility require independent evidence'},'source':url,'source_sha256':digest(raw),'scope':'Published indexed thresholds only; no marginal rate determination','production_eligible':False})
     return out
 def qc_finance_thresholds(previous,checked,now):
     def fetch():
