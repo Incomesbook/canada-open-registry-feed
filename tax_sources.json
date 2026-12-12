@@ -1961,6 +1961,17 @@
       "api_status": "Free official RSS; link and publisher date only; strict HTTPS and robots checks",
       "redistribution": "Link and date metadata only; no document reproduced",
       "note": "Publisher date is not legal effective date. No automatic rate activation."
+    },
+    {
+      "id": "qc-fuel-bulletin-2026-9",
+      "name": "Quebec Finance Bulletin 2026-9 temporary fuel tax reference",
+      "url": "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/Bulletins/EN/BULEN_2026-9.pdf",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official PDF, bounded date/rate extraction; verified HTTPS and robots",
+      "redistribution": "Derived numerical facts only; no publication reproduced",
+      "note": "Announced regular provincial fuel tax only, not legal eligibility; fixed bulletin monitored for revisions, not discovery of later bulletins."
     }
   ],
   "coverage": {
@@ -1972,7 +1983,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 173,
+    "total_catalog_links": 174,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }

@@ -487,6 +487,36 @@ def qc_finance_thresholds(previous,checked,now):
         return dict(source=found[yr],sha256=digest(raw),rows=rows,latest_year=yr,scope='Official indexed thresholds and basic personal amount, no rates inferred',authority='Quebec Ministry of Finance',license='Derived numerical facts only; no publication reproduced')
     return state(previous,now,fetch)
 
+QC_FUEL_BULLETIN='https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/Bulletins/EN/BULEN_2026-9.pdf'
+def qc_fuel_reference_pages(pages,source_sha):
+    import decimal
+    target=[x for x in pages if '2026-9' in x and 'Temporary fuel tax reduction' in x and 'regular rates of the specific tax on fuel' in x]
+    if len(target)!=1:raise ValueError('QC fuel bulletin section identity')
+    t=target[0]
+    if 'December 10, 2026 2026-9' not in t:raise ValueError('QC bulletin publication identity')
+    date=r'([A-Z][a-z]+ \d{1,2}, \d{4})'
+    amount=r'(\d+(?:\.\d+)?)'
+    parse_date=lambda x:datetime.datetime.strptime(x,'%B %d, %Y').date()
+    a,b=qet_one(r'temporary reduction in the fuel tax will apply from '+date+r' to '+date+r', inclusive',t)
+    effective,discount,g,d=qet_one(r'effective '+date+r', the regular rates of the specific tax on fuel will be reduced by '+amount+r' cents, bringing them to '+amount+r' cents per litre of gasoline and '+amount+r' cents per litre of fuel oil',t)
+    end=qet_one(r'This reduction will end on '+date+r'\.',t)
+    prior,bg,bd=qet_one(r'prior to '+date+r', that is, '+amount+r' cents per litre of gasoline and '+amount+r' cents per litre of fuel oil',t)
+    start,finish,restore=map(parse_date,(a,b,end))
+    if parse_date(effective)!=start or parse_date(prior)!=start or restore!=finish+datetime.timedelta(days=1) or start<=datetime.date(2026,12,10):raise ValueError('QC fuel date continuity')
+    if 'includes diesel fuel' not in t:raise ValueError('QC fuel oil scope')
+    refund=qet_one(r'return it for receipt before '+date+r'\.',t)
+    repay=qet_one(r'and remit, by '+date+r', the amount corresponding',t)
+    D=decimal.Decimal
+    if D(bg)-D(g)!=D(discount) or D(bd)-D(d)!=D(discount) or not all(D(0)<D(x)<D(100) for x in (discount,g,d,bg,bd)):raise ValueError('QC fuel rate continuity')
+    cad=lambda x:str(D(x)/100)
+    return [{'region':'QC','fuel':name,'unit':'CAD/litre','before_rate':cad(before),'temporary_rate':cad(temp),'announced_restoration_rate':cad(before),'announced_reduction':cad(discount),'publication_date':'2026-12-10','effective_from':start.isoformat(),'effective_to_inclusive':finish.isoformat(),'announced_restoration_from':restore.isoformat(),'seller_inventory_refund_form_received_before':parse_date(refund).isoformat(),'seller_inventory_remittance_due':parse_date(repay).isoformat(),'source':QC_FUEL_BULLETIN,'source_sha256':source_sha,'bulletin':'2026-9','section':'1.1.1','authority_status':'announced_measure','scope':'Regular provincial specific fuel tax only; not special regional rates, exemptions or final liability','production_eligible':False} for name,before,temp in [('gasoline',bg,g),('fuel_oil_including_diesel',bd,d)]]
+def qc_fuel_reference(previous,checked,now):
+    def fetch():
+        raw=checked(QC_FUEL_BULLETIN,2000000)
+        h=digest(raw)
+        return dict(source=QC_FUEL_BULLETIN,sha256=h,rows=qc_fuel_reference_pages(pdf_text(raw),h),authority='Quebec Ministry of Finance information bulletin; announced measure',scope='2026-9 section 1.1.1; dated reference only, no automatic tax liability or later amendment inference',license='Derived numerical facts only; no publication reproduced')
+    return state(previous,now,fetch)
+
 GAZETTE_FEEDS={'gazette_part_one':('p1-eng.xml','I'),'gazette_part_two':('p2-eng.xml','II'),'gazette_part_three':('en-ls-eng.xml','III')}
 def gazette_notices(previous,checked,now,key):
     """Official publication notices, not proof of commencement or tax applicability."""
@@ -544,6 +574,7 @@ def refresh(previous,checked,robots,now,ua):
         qet_sk=pool.submit(qet_statute,old.get('qet_sk',{}),checked,now,'SK')
         cross=pool.submit(bracket_crosscheck,old.get('bracket_crosscheck',{}),checked,now)
         qc_finance=pool.submit(qc_finance_thresholds,old.get('qc_finance_thresholds',{}),checked,now)
+        qc_fuel=pool.submit(qc_fuel_reference,old.get('qc_fuel_reference',{}),checked,now)
         gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
@@ -552,5 +583,6 @@ def refresh(previous,checked,robots,now,ua):
         repo=mirror.result()
         sections=pool.submit(law_sections,old.get('law_sections',{}),repo,checked,now)
         results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result(),qet_on=qet_on.result(),qet_bc=qet_bc.result(),qet_sk=qet_sk.result(),bracket_crosscheck=cross.result(),qc_finance_thresholds=qc_finance.result())
+        results['qc_fuel_reference']=qc_fuel.result()
         results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results
