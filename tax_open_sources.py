@@ -661,7 +661,7 @@ def mb_business_guide_self_test():
 
 # NWT payroll tax is a separate employee levy; not an income-tax credit or deduction.
 NT_PAYROLL_URL='https://www.fin.gov.nt.ca/en/services/licences-taxes-et-droits/payroll-tax-employees'
-NT_PAYROLL_SCOPE='employee normally working in NWT for same employer; all taxable remuneration; non-refundable separate payroll levy'
+NT_PAYROLL_SCOPE='employee normally working in NWT for same employer; all taxable remuneration; separate levy not deductible from personal income tax'
 def parse_nt_payroll(raw):
     from decimal import Decimal
     if len(raw)>1000000:raise ValueError('NT payroll size')
