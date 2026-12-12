@@ -1983,6 +1983,28 @@
       "api_status": "Free official HTML; strict heading identity and coverage, HTTPS and robots",
       "redistribution": "Derived factual topic labels and SHA-256 only; no page body reproduced",
       "note": "Supplementary guide with six topics; not exhaustive registration categories, tax authority or legal eligibility."
+    },
+    {
+      "id": "nt-employee-payroll-tax",
+      "name": "Northwest Territories Finance Payroll Tax for Employees",
+      "url": "https://www.fin.gov.nt.ca/en/services/licences-taxes-et-droits/payroll-tax-employees",
+      "role": "official_reference",
+      "status": "enabled",
+      "auto_data": true,
+      "api_status": "Free official HTML; exact rate, employee scope and non-deductibility, HTTPS and robots",
+      "redistribution": "Derived numerical fact and SHA-256 only; no page body reproduced",
+      "note": "Separate employee levy; resident status, work location, exemptions and future applicability not established."
+    },
+    {
+      "id": "nu-employee-payroll-tax",
+      "name": "Nunavut government Payroll Tax",
+      "url": "https://www.gov.nu.ca/en/taxation-and-insurance/payroll-tax",
+      "role": "official_reference",
+      "status": "candidate",
+      "auto_data": false,
+      "api_status": "Direct approved local transport HTTP403 on 2026-12-12; not activated",
+      "redistribution": "No redistribution",
+      "note": "Current official public reference identified; automated access and scope validation unresolved."
     }
   ],
   "coverage": {
@@ -1994,7 +2016,7 @@
     "limitations": "Source coverage and access/licence checks are not legal or production tax completeness.",
     "existing_local_source_keys": 46,
     "new_unique_local_links": 37,
-    "total_catalog_links": 175,
+    "total_catalog_links": 177,
     "original_accessibility_audit": 117,
     "cloud_data_adapters": "CalcBloc, FreelancerTax, CKAN metadata, CRA historical GST/HST, Justice Canada GitHub inventory, optional Justice XML index"
   }

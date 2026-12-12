@@ -158,6 +158,7 @@ def self_test():
             else:raise AssertionError('robots 429 must fail closed')
         import tax_open_sources
         tax_open_sources.mb_business_guide_self_test()
+        tax_open_sources.nt_payroll_self_test()
         print('PASS safe HTTP diagnostics, host deferral, robots single-flight cache and fail-closed robots')
     finally:
         _RATE_BLOCK.clear()

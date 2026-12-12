@@ -659,6 +659,38 @@ def mb_business_guide_self_test():
     assert failure['status']=='error' and failure['rows']==good['rows'] and failure['checked']=='previous' and failure['production_eligible'] is False
     print('PASS MB guide identity, coverage, failure retention and no eligibility promotion')
 
+# NWT payroll tax is a separate employee levy; not an income-tax credit or deduction.
+NT_PAYROLL_URL='https://www.fin.gov.nt.ca/en/services/licences-taxes-et-droits/payroll-tax-employees'
+NT_PAYROLL_SCOPE='employee normally working in NWT for same employer; all taxable remuneration; non-refundable separate payroll levy'
+def parse_nt_payroll(raw):
+    from decimal import Decimal
+    if len(raw)>1000000:raise ValueError('NT payroll size')
+    t=qet_statute_text(raw.decode('utf-8-sig'))
+    clauses=('What is NWT payroll tax?', 'it is the employee who pays the tax', 'salaries and wages, bonuses, gratuities;', 'more than 50% of your time in a year for the same employer', 'you are subject to payroll tax on all your employment earnings for the year.', 'the payroll tax cannot be deducted from personal income tax.')
+    if any(t.count(z)!=1 for z in clauses):raise ValueError('NT payroll identity/scope')
+    rates=re.findall(r'NWT payroll tax is a ([0-9]+(?:\.[0-9]+)?) per cent tax on income that you earn as an employee working in the NWT\.',t)
+    if len(rates)!=1:raise ValueError('NT payroll rate identity')
+    rate=Decimal(rates[0])/100
+    if not 0<rate<Decimal('0.1'):raise ValueError('NT payroll rate range')
+    h=digest(raw)
+    return dict(source=NT_PAYROLL_URL,sha256=h,rows=[{'region':'NT','kind':'territorial-employee-payroll-tax','rate':str(rate),'source':NT_PAYROLL_URL,'source_sha256':h,'scope':NT_PAYROLL_SCOPE,'production_eligible':False}],scope=NT_PAYROLL_SCOPE,license='Derived numerical fact and provenance only; no page body reproduced',authority='Government of Northwest Territories Finance employee payroll guidance')
+def nt_payroll(previous,checked,now):
+    return state(previous,now,lambda:parse_nt_payroll(checked(NT_PAYROLL_URL,1000000)))
+
+def nt_payroll_self_test():
+    raw=('What is NWT payroll tax? NWT payroll tax is a 2 per cent tax on income that you earn as an employee working in the NWT. Although it is the employee who pays the tax, salaries and wages, bonuses, gratuities; If you normally work in the NWT (more than 50% of your time in a year for the same employer), you are subject to payroll tax on all your employment earnings for the year. the payroll tax cannot be deducted from personal income tax.').encode()
+    good=parse_nt_payroll(raw)
+    assert good['rows'][0]['rate']=='0.02' and good['rows'][0]['production_eligible'] is False
+    for bad in (raw.replace(b'2 per cent',b'99 per cent'),raw.replace(b'cannot be deducted',b'can be deducted'),raw.replace(b'more than 50%',b'more than 20%'),raw+raw):
+        try:parse_nt_payroll(bad)
+        except ValueError:pass
+        else:raise AssertionError('invalid NT payroll accepted')
+    def blocked(*args):raise ValueError('robots denied')
+    old=dict(good,status='ok',checked='previous',production_eligible=False)
+    failed=nt_payroll(old,blocked,lambda:'attempt')
+    assert failed['status']=='error' and failed['rows']==good['rows'] and failed['checked']=='previous'
+    print('PASS NT employee payroll rate/scope and last-good retention')
+
 def refresh(previous,checked,robots,now,ua):
     old=previous or {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -674,6 +706,7 @@ def refresh(previous,checked,robots,now,ua):
         qc_finance=pool.submit(qc_finance_thresholds,old.get('qc_finance_thresholds',{}),checked,now)
         qc_fuel=pool.submit(qc_fuel_reference,old.get('qc_fuel_reference',{}),checked,now)
         mb_guide=pool.submit(mb_business_guide,old.get('mb_business_guide',{}),checked,now)
+        nt_payroll_job=pool.submit(nt_payroll,old.get('nt_payroll',{}),checked,now)
         gazette_jobs={k:pool.submit(gazette_notices,old.get(k,{}),checked,now,k) for k in GAZETTE_FEEDS}
         results={k:v.result() for k,v in jobs.items()}
         gst=pool.submit(gst_history,old.get('gst_history',{}),results['gst_hst'],robots,now,ua)
@@ -684,5 +717,6 @@ def refresh(previous,checked,robots,now,ua):
         results.update(freelancer=f.result(),gst_history=gst.result(),law_index=laws.result(),law_repo=repo,ontario_workbooks=workbooks.result(),law_sections=sections.result(),fon_rates=fon.result(),taxtips_notices=notices.result(),qet_on=qet_on.result(),qet_bc=qet_bc.result(),qet_sk=qet_sk.result(),bracket_crosscheck=cross.result(),qc_finance_thresholds=qc_finance.result())
         results['qc_fuel_reference']=qc_fuel.result()
         results['mb_business_guide']=mb_guide.result()
+        results['nt_payroll']=nt_payroll_job.result()
         results.update({k:v.result() for k,v in gazette_jobs.items()})
     return results
