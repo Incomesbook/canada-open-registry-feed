@@ -10,7 +10,7 @@ def digest(raw):return hashlib.sha256(raw).hexdigest()
 def state(previous,now,fetch):
     attempted=now()
     try:return dict(fetch(),status='ok',attempted=attempted,checked=now(),production_eligible=False)
-    except Exception as e:return dict(previous,status='error',attempted=attempted,error=type(e).__name__+((': '+str(e)) if type(e) is ValueError else ''),production_eligible=False)
+    except Exception as e:return dict(previous,status='error',attempted=attempted,error=getattr(e,'safe_diagnostic',type(e).__name__+((': '+str(e)) if type(e) is ValueError else '')),production_eligible=False)
 def metadata(key,previous,checked,now):
     ident,license_id=DATASETS[key]
     def fetch():

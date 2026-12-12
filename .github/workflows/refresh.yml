@@ -41,6 +41,7 @@ jobs:
           rc=0
           python3 refresh.py || rc=$?
           python3 tax_change_ledger.py || exit 1
+          python3 tax_refresh.py --test || exit 1
           python3 tax_refresh.py || rc=1
           python3 tax_legal_review.py --test || exit 1
           python3 tax_legal_review.py || rc=1
