@@ -361,14 +361,76 @@ def qet_statute(previous,checked,now,region):
 
 
 QET_SK_URL='https://publications.saskatchewan.ca/api/v1/products/583/formats/806/download'
+# Public DigiCert intermediate, not a new root. Official CA download:
+# https://cacerts.digicert.com/DigiCertGlobalG2TLSRSASHA2562020CA1-1.crt.pem
+# Fingerprint independently published on DigiCert's CA certificate list.
+SK_INTERMEDIATE_SHA256='c8025f9fc65fdfc95b3ca8cc7867b9a587b5277973957917463fc813d0b625a9'
+SK_INTERMEDIATE_PEM="""-----BEGIN CERTIFICATE-----
+MIIEyDCCA7CgAwIBAgIQDPW9BitWAvR6uFAsI8zwZjANBgkqhkiG9w0BAQsFADBh
+MQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3
+d3cuZGlnaWNlcnQuY29tMSAwHgYDVQQDExdEaWdpQ2VydCBHbG9iYWwgUm9vdCBH
+MjAeFw0yMTAzMzAwMDAwMDBaFw0zMTAzMjkyMzU5NTlaMFkxCzAJBgNVBAYTAlVT
+MRUwEwYDVQQKEwxEaWdpQ2VydCBJbmMxMzAxBgNVBAMTKkRpZ2lDZXJ0IEdsb2Jh
+bCBHMiBUTFMgUlNBIFNIQTI1NiAyMDIwIENBMTCCASIwDQYJKoZIhvcNAQEBBQAD
+ggEPADCCAQoCggEBAMz3EGJPprtjb+2QUlbFbSd7ehJWivH0+dbn4Y+9lavyYEEV
+cNsSAPonCrVXOFt9slGTcZUOakGUWzUb+nv6u8W+JDD+Vu/E832X4xT1FE3LpxDy
+FuqrIvAxIhFhaZAmunjZlx/jfWardUSVc8is/+9dCopZQ+GssjoP80j812s3wWPc
+3kbW20X+fSP9kOhRBx5Ro1/tSUZUfyyIxfQTnJcVPAPooTncaQwywa8WV0yUR0J8
+osicfebUTVSvQpmowQTCd5zWSOTOEeAqgJnwQ3DPP3Zr0UxJqyRewg2C/Uaoq2yT
+zGJSQnWS+Jr6Xl6ysGHlHx+5fwmY6D36g39HaaECAwEAAaOCAYIwggF+MBIGA1Ud
+EwEB/wQIMAYBAf8CAQAwHQYDVR0OBBYEFHSFgMBmx9833s+9KTeqAx2+7c0XMB8G
+A1UdIwQYMBaAFE4iVCAYlebjbuYP+vq5Eu0GF485MA4GA1UdDwEB/wQEAwIBhjAd
+BgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUHAwIwdgYIKwYBBQUHAQEEajBoMCQG
+CCsGAQUFBzABhhhodHRwOi8vb2NzcC5kaWdpY2VydC5jb20wQAYIKwYBBQUHMAKG
+NGh0dHA6Ly9jYWNlcnRzLmRpZ2ljZXJ0LmNvbS9EaWdpQ2VydEdsb2JhbFJvb3RH
+Mi5jcnQwQgYDVR0fBDswOTA3oDWgM4YxaHR0cDovL2NybDMuZGlnaWNlcnQuY29t
+L0RpZ2lDZXJ0R2xvYmFsUm9vdEcyLmNybDA9BgNVHSAENjA0MAsGCWCGSAGG/WwC
+ATAHBgVngQwBATAIBgZngQwBAgEwCAYGZ4EMAQICMAgGBmeBDAECAzANBgkqhkiG
+9w0BAQsFAAOCAQEAkPFwyyiXaZd8dP3A+iZ7U6utzWX9upwGnIrXWkOH7U1MVl+t
+wcW1BSAuWdH/SvWgKtiwla3JLko716f2b4gp/DA/JIS7w7d7kwcsr4drdjPtAFVS
+slme5LnQ89/nD/7d+MS5EHKBCQRfz5eeLjJ1js+aWNJXMX43AYGyZm0pGrFmCW3R
+bpD0ufovARTFXFZkAdl9h6g4U5+LXUZtXMYnhIHUfoyMo5tS58aI7Dd8KvvwVVo4
+chDYABPPTHPbqjc1qCmBaZx2vN4Ye5DUys/vZwP9BFohFrH/6j/f3IL16/RZkiMN
+JCqVJUzKoZHm1Lesh3Sz8W2jmdv51b2EQJ8HmA==
+-----END CERTIFICATE-----"""
+def sk_chain_context(cafile=None):
+    import ssl
+    der=ssl.PEM_cert_to_DER_cert(SK_INTERMEDIATE_PEM)
+    if digest(der)!=SK_INTERMEDIATE_SHA256:raise ValueError('SK intermediate fingerprint')
+    ctx=ssl.create_default_context(cafile=cafile)
+    # An intermediate may complete a chain but cannot terminate it.
+    ctx.verify_flags &= ~getattr(ssl,'VERIFY_X509_PARTIAL_CHAIN',0)
+    ctx.load_verify_locations(cadata=SK_INTERMEDIATE_PEM)
+    if not ctx.check_hostname or ctx.verify_mode!=ssl.CERT_REQUIRED:raise ValueError('SK TLS policy')
+    return ctx
+def sk_chain_get(u,n,ctx):
+    import urllib.error
+    if u not in (QET_SK_URL,'https://publications.saskatchewan.ca/robots.txt'):raise ValueError('SK endpoint')
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*a,**kw):raise ValueError('SK redirect denied')
+    op=urllib.request.build_opener(NoRedirect(),urllib.request.HTTPSHandler(context=ctx))
+    try:
+        with op.open(urllib.request.Request(u,headers={'User-Agent':'CanadaOpenRegistryFeed/1.0'}),timeout=20) as r:
+            b=r.read(n+1);c=r.status
+    except urllib.error.HTTPError as e:
+        if e.code==404 and u.endswith('/robots.txt'):return b'',404
+        raise ValueError('SK HTTP '+str(e.code)) from e
+    if len(b)>n:raise ValueError('SK response size')
+    return b,c
 def sk_checked(url,limit):
-    # Fixed official endpoint only. Native curl uses OS trust store; no insecure flag, no redirect.
+    # Native trust first; on incomplete-chain error use scoped strict context.
     import subprocess,shutil,urllib.robotparser
     if url!=QET_SK_URL:raise ValueError('SK endpoint')
     exe=shutil.which('curl.exe') or shutil.which('curl')
     if not exe:raise ValueError('native TLS client unavailable')
+    ctx=None
     def get(u,n):
+        nonlocal ctx
+        if ctx is not None:return sk_chain_get(u,n,ctx)
         p=subprocess.run([exe,'--silent','--show-error','--max-time','20','--max-filesize',str(n),'--proto','=https','--user-agent','CanadaOpenRegistryFeed/1.0','--write-out','\n%{http_code}',u],capture_output=True,timeout=24,check=False)
+        if p.returncode==60:
+            ctx=sk_chain_context()
+            return sk_chain_get(u,n,ctx)
         if p.returncode:raise ValueError('SK native curl exit '+str(p.returncode))
         b,code=p.stdout.rsplit(b'\n',1)
         if len(b)>n:raise ValueError('SK response size')
