@@ -61,6 +61,17 @@ def build(previous,current):
     pending={e['id'] for e in events}
     baseline=set(old.get('baseline_sources',before))
     merged=dict(before)
+    section_baselines=dict(old.get('section_baselines',{}))
+    # The first observation of an intentionally newly monitored document is a baseline,
+    # not evidence that each section was newly enacted. Whole-law changes remain in law_repo.
+    old_docs=previous.get('open_sources',{}).get('law_sections',{}).get('documents',{})
+    new_section_source=current.get('open_sources',{}).get('law_sections',{})
+    new_docs=new_section_source.get('documents',{}) if new_section_source.get('status')=='ok' else {}
+    prior_paths={key.split('#',1)[0] for key in before.get('law_sections',{})}
+    new_paths=set(new_docs)-set(old_docs)-prior_paths-set(section_baselines)
+    new_paths={p for p in new_paths if p+'#document' in after.get('law_sections',{})}
+    for path in sorted(new_paths):
+        section_baselines[path]={'checked':current['checked'],'commit':new_section_source.get('commit'),'blob':new_docs[path],'records':sum(key.startswith(path+'#') for key in after['law_sections']),'legal_effect':'not_determined'}
     for source,items in sorted(after.items()):
         if source not in before:
             baseline.add(source)
@@ -70,6 +81,7 @@ def build(previous,current):
             for key in sorted(set(prior)|set(items)):
                 a,b=prior.get(key),items.get(key)
                 if a==b:continue
+                if source=='law_sections' and a is None and key.split('#',1)[0] in new_paths:continue
                 item={'source':source,'key':key,'before':a,'after':b,'change':'added' if a is None else 'removed' if b is None else 'modified'}
                 # Include previous ledger head to preserve repeated A->B transitions after reversals.
                 ident=digest([item,current['checked']])
@@ -78,7 +90,7 @@ def build(previous,current):
         merged[source]=items
     all_sources={'calcbloc':current.get('calcbloc',{}),**current.get('open_sources',{})}
     unavailable=sorted(k for k,v in all_sources.items() if v.get('status')!='ok')
-    return dict(schema=1,checked=current['checked'],baseline_sources=sorted(baseline),last_good_inventory=merged,events=events,summary={'tracked_sources':len(merged),'tracked_items':sum(map(len,merged.values())),'pending_changes':len(events),'unavailable_sources':unavailable,'baseline_legal_interpretation_complete':False,'decision_ready':False,'status':'review_required' if events else 'coverage_unproven','production_eligible':False})
+    return dict(schema=1,checked=current['checked'],baseline_sources=sorted(baseline),section_baselines=section_baselines,last_good_inventory=merged,events=events,summary={'tracked_sources':len(merged),'tracked_items':sum(map(len,merged.values())),'pending_changes':len(events),'unavailable_sources':unavailable,'baseline_legal_interpretation_complete':False,'decision_ready':False,'status':'review_required' if events else 'coverage_unproven','production_eligible':False})
 def self_test():
     a={'checked':'a','calcbloc':{'status':'ok','tables':[{'year':2026,'region':'FED','sha256':'a'}]},'open_sources':{}}
     b={'checked':'b','calcbloc':{'status':'ok','tables':[{'year':2026,'region':'FED','sha256':'b'}]},'open_sources':{}}
@@ -95,5 +107,22 @@ def self_test():
     m=build(d,dict(d,checked='e',open_sources={'ontario_workbooks':{'status':'ok','files':[{'file':'x','sha256':'a'}]}}))
     assert m['summary']['tracked_sources']==2 and m['summary']['pending_changes']==2
     assert compare_records([{'v':1},{'v':1}],[{'v':1},{'v':2}])['removed'][0]['count']==1
-    print('PASS change, error retention, reversal, idempotence, record delta, new source, fail-closed')
+    # Scope expansion versus a real section addition in an already monitored document.
+    p='eng/acts/old.xml';n='eng/regulations/new.xml'
+    def legal(stamp,docs,rows,repo):
+        return {'checked':stamp,'open_sources':{'law_sections':{'status':'ok','documents':docs,'rows':[{'id':key,'path':key.split('#',1)[0],'sha256':h} for key,h in rows.items()]},'law_repo':{'status':'ok','rows':[{'path':k,'sha':v} for k,v in repo.items()]}}}
+    l=legal('l',{p:'a'},{p+'#document':'a',p+'#1':'a'},{p:'a',n:'a'})
+    r=legal('r',{p:'b',n:'b'},{p+'#document':'b',p+'#1':'a',p+'#2':'b',n+'#document':'b',n+'#1':'b'},{p:'b',n:'b'})
+    x=build(l,r)
+    assert x['section_baselines'][n]['records']==2
+    assert not any(e['source']=='law_sections' and e['key'].startswith(n+'#') for e in x['events'])
+    assert any(e['source']=='law_sections' and e['key']==p+'#2' for e in x['events'])
+    assert any(e['source']=='law_repo' and e['key']==n for e in x['events'])
+    r['change_ledger']=x
+    s=legal('s',{p:'b',n:'c'},{p+'#document':'b',p+'#1':'a',p+'#2':'b',n+'#document':'c',n+'#2':'c'},{p:'b',n:'c'})
+    y=build(r,s)
+    assert any(e['source']=='law_sections' and e['key']==n+'#1' and e['change']=='removed' for e in y['events'])
+    assert any(e['source']=='law_sections' and e['key']==n+'#2' and e['change']=='added' for e in y['events'])
+    assert y['section_baselines']==x['section_baselines'] and y['events'][:len(x['events'])]==x['events']
+    print('PASS change, error retention, reversal, idempotence, record delta, new source/document baseline, fail-closed')
 if __name__=='__main__':self_test()

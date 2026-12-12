@@ -179,7 +179,8 @@ LAW_SECTION_SCOPE={
  'eng/acts/E-15.xml':'excise-and-sales-tax',
  'eng/acts/E-5.6.xml':'employment-insurance',
  'eng/acts/C-8.xml':'canada-pension-plan',
- 'eng/acts/C-44.xml':'federal-corporations'
+ 'eng/acts/C-44.xml':'federal-corporations',
+ 'eng/regulations/C.R.C.,_c._945.xml':'income-tax-regulations'
 }
 LIMS='{http://justice.gc.ca/lims}'
 def parse_law_sections(raw,path,expected_sha,commit):
@@ -215,6 +216,7 @@ def law_sections(previous,repo,checked,now):
         if repo.get('status')!='ok':raise ValueError('law inventory unavailable')
         commit=repo['commit']; inventory={x['path']:x for x in repo['rows']}
         old_docs=previous.get('documents',{});old_rows={}
+        if not set(old_docs).issubset(LAW_SECTION_SCOPE):raise ValueError('monitored law scope removed')
         for r in previous.get('rows',[]):old_rows.setdefault(r['path'],[]).append(r)
         def one(path):
             row=inventory[path]
@@ -227,7 +229,7 @@ def law_sections(previous,repo,checked,now):
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(one,sorted(LAW_SECTION_SCOPE)))
         rows=[r for _,_,rr in results for r in rr]
         if len({r['id'] for r in rows})!=len(rows):raise ValueError('section coverage')
-        return dict(source='https://github.com/justicecanada/laws-lois-xml',commit=commit,documents={p:h for p,h,_ in results},rows=rows,sha256=digest(json.dumps({r['id']:r['sha256'] for r in rows},sort_keys=True).encode()),license='OGL-Canada',attribution='Department of Justice Canada; derived section index, not official reproduction',scope='Five selected federal Acts, all Section elements plus complete-document hashes; no automatic legal interpretation or eligibility',authority='official XML structural evidence')
+        return dict(source='https://github.com/justicecanada/laws-lois-xml',commit=commit,documents={p:h for p,h,_ in results},rows=rows,sha256=digest(json.dumps({r['id']:r['sha256'] for r in rows},sort_keys=True).encode()),license='OGL-Canada',attribution='Department of Justice Canada; derived section index, not official reproduction',scope='Selected federal Acts and Income Tax Regulations, all Section elements plus complete-document hashes; no automatic legal interpretation or eligibility',authority='official XML structural evidence')
     return state(previous,now,fetch)
 
 FON_URL='https://financesofthenation.ca/tools/fon-tax-rates-explorer.html'
